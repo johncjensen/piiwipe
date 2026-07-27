@@ -10,6 +10,7 @@
 	let error = $state<string | null>(null);
 	let notice = $state<string | null>(null);
 	let busyId = $state<string | null>(null);
+	let menuFor = $state<string | null>(null);
 
 	let profileId = $state('');
 	let brokerId = $state('manual_optout');
@@ -77,6 +78,7 @@
 
 	async function act(id: string, action: ListingAction) {
 		busyId = id;
+		menuFor = null;
 		error = null;
 		notice = null;
 		try {
@@ -92,6 +94,7 @@
 
 	async function queueOptOut(id: string) {
 		busyId = id;
+		menuFor = null;
 		error = null;
 		notice = null;
 		try {
@@ -116,7 +119,18 @@
 		return profiles.find((p) => p.id === id)?.display_name || id.slice(0, 8);
 	}
 
-	onMount(load);
+	function toggleMenu(id: string) {
+		menuFor = menuFor === id ? null : id;
+	}
+
+	onMount(() => {
+		load();
+		const close = () => {
+			menuFor = null;
+		};
+		// close menus on navigate/scroll optional
+		return close;
+	});
 </script>
 
 <header class="page-header" style="margin-bottom: 1.25rem;">
@@ -186,12 +200,12 @@
 	{/if}
 </section>
 
-<div class="row" style="margin-bottom: 0.75rem; gap: 0.5rem;">
+<div class="row filters" style="margin-bottom: 0.75rem;">
 	<button class:primary={filter === 'active'} class="tiny" onclick={() => (filter = 'active')}
 		>Active</button
 	>
 	<button class:primary={filter === 'done'} class="tiny" onclick={() => (filter = 'done')}
-		>Done / ignored</button
+		>Done</button
 	>
 	<button class:primary={filter === 'all'} class="tiny" onclick={() => (filter = 'all')}
 		>All</button
@@ -209,84 +223,205 @@
 			</p>
 		</div>
 	{:else}
-		<table>
-			<thead>
-				<tr>
-					<th>Broker</th>
-					<th>Status <Tip text="Hover a status badge for what it means." /></th>
-					<th>Match</th>
-					<th>Profile</th>
-					<th>Link</th>
-					<th>Actions</th>
-				</tr>
-			</thead>
-			<tbody>
-				{#each filtered as li}
+		<!-- Desktop table -->
+		<div class="table-scroll desktop-only">
+			<table>
+				<thead>
 					<tr>
-						<td><strong>{li.broker_id}</strong></td>
-						<td>
-							<span
-								class="badge {statusBadge(li.status)}"
-								title={LISTING_STATUS_HELP[li.status] || li.status}
-							>
-								{li.status}
-							</span>
-						</td>
-						<td>{Math.round(li.match_confidence * 100)}%</td>
-						<td class="muted" style="font-size: 0.85rem;">{profileName(li.profile_id)}</td>
-						<td>
-							{#if li.external_url}
-								<a href={li.external_url} target="_blank" rel="noreferrer">Open site</a>
-							{:else}
-								<span class="muted">—</span>
-							{/if}
-						</td>
-						<td>
-							<div class="action-bar">
-								<button
-									class="tiny action-primary"
-									disabled={busyId === li.id}
-									title={LISTING_ACTION_HELP.auto_opt_out.tip}
-									onclick={() => queueOptOut(li.id)}
+						<th>Broker</th>
+						<th>Status <Tip text="Hover or tap ? for what statuses mean." /></th>
+						<th>Match</th>
+						<th>Profile</th>
+						<th>Link</th>
+						<th>Actions</th>
+					</tr>
+				</thead>
+				<tbody>
+					{#each filtered as li}
+						<tr>
+							<td><strong>{li.broker_id}</strong></td>
+							<td>
+								<span
+									class="badge {statusBadge(li.status)}"
+									title={LISTING_STATUS_HELP[li.status] || li.status}
 								>
-									{LISTING_ACTION_HELP.auto_opt_out.label}
-								</button>
-								{#each statusActions as a}
+									{li.status}
+								</span>
+							</td>
+							<td>{Math.round(li.match_confidence * 100)}%</td>
+							<td class="muted" style="font-size: 0.85rem;">{profileName(li.profile_id)}</td>
+							<td>
+								{#if li.external_url}
+									<a href={li.external_url} target="_blank" rel="noreferrer">Open</a>
+								{:else}
+									<span class="muted">—</span>
+								{/if}
+							</td>
+							<td>
+								<div class="action-bar">
+									<button
+										class="tiny action-primary"
+										disabled={busyId === li.id}
+										title={LISTING_ACTION_HELP.auto_opt_out.tip}
+										onclick={() => queueOptOut(li.id)}
+									>
+										{LISTING_ACTION_HELP.auto_opt_out.label}
+									</button>
 									<button
 										class="tiny"
 										disabled={busyId === li.id}
-										title={LISTING_ACTION_HELP[a]?.tip || a}
-										onclick={() => act(li.id, a)}
+										title={LISTING_ACTION_HELP.mark_submitted.tip}
+										onclick={() => act(li.id, 'mark_submitted')}
 									>
-										{LISTING_ACTION_HELP[a]?.label || a}
+										I submitted
 									</button>
-								{/each}
-								<a
-									class="tiny-link"
-									href="/letters"
-									title={LISTING_ACTION_HELP.letter.tip}
-								>
-									Letter
-								</a>
-							</div>
-						</td>
-					</tr>
-				{/each}
-			</tbody>
-		</table>
+									<button
+										class="tiny"
+										disabled={busyId === li.id}
+										title={LISTING_ACTION_HELP.mark_removed.tip}
+										onclick={() => act(li.id, 'mark_removed')}
+									>
+										It’s gone
+									</button>
+									<div class="more-wrap">
+										<button
+											class="tiny"
+											type="button"
+											aria-expanded={menuFor === li.id}
+											onclick={() => toggleMenu(li.id)}
+										>
+											More ▾
+										</button>
+										{#if menuFor === li.id}
+											<div class="more-menu">
+												{#each statusActions as a}
+													{#if a !== 'mark_submitted' && a !== 'mark_removed'}
+														<button
+															type="button"
+															disabled={busyId === li.id}
+															onclick={() => act(li.id, a)}
+														>
+															{LISTING_ACTION_HELP[a]?.label || a}
+														</button>
+													{/if}
+												{/each}
+												<a href="/letters">Legal letter</a>
+											</div>
+										{/if}
+									</div>
+								</div>
+							</td>
+						</tr>
+					{/each}
+				</tbody>
+			</table>
+		</div>
+
+		<!-- Mobile cards -->
+		<div class="mobile-cards">
+			{#each filtered as li}
+				<article class="mobile-card">
+					<div class="mobile-card-top">
+						<strong>{li.broker_id}</strong>
+						<span
+							class="badge {statusBadge(li.status)}"
+							title={LISTING_STATUS_HELP[li.status] || li.status}
+						>
+							{li.status}
+						</span>
+					</div>
+					<div class="mobile-card-meta">
+						<span>{Math.round(li.match_confidence * 100)}% match</span>
+						<span>{profileName(li.profile_id)}</span>
+					</div>
+					{#if li.external_url}
+						<a href={li.external_url} target="_blank" rel="noreferrer">Open listing ↗</a>
+					{/if}
+					<div class="action-bar">
+						<button
+							class="action-primary"
+							disabled={busyId === li.id}
+							onclick={() => queueOptOut(li.id)}
+						>
+							Start opt-out
+						</button>
+						<button disabled={busyId === li.id} onclick={() => act(li.id, 'mark_submitted')}>
+							I submitted
+						</button>
+						<button disabled={busyId === li.id} onclick={() => act(li.id, 'mark_removed')}>
+							It’s gone
+						</button>
+					</div>
+					<div class="action-bar secondary">
+						<button disabled={busyId === li.id} onclick={() => act(li.id, 'mark_ignored')}>
+							Not me
+						</button>
+						<button disabled={busyId === li.id} onclick={() => act(li.id, 'mark_pending')}>
+							Waiting
+						</button>
+						<a class="link-btn" href="/letters">Letter</a>
+					</div>
+				</article>
+			{/each}
+		</div>
 	{/if}
 </section>
 
 <style>
-	.tiny-link {
-		font-size: 0.75rem;
-		padding: 0.3rem 0.5rem;
+	.filters {
+		gap: 0.5rem;
+	}
+	.more-wrap {
+		position: relative;
+	}
+	.more-menu {
+		position: absolute;
+		right: 0;
+		top: calc(100% + 4px);
+		z-index: 30;
+		min-width: 160px;
+		display: flex;
+		flex-direction: column;
+		gap: 0.15rem;
+		padding: 0.4rem;
+		background: #0e1520;
+		border: 1px solid var(--border);
+		border-radius: 10px;
+		box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+	}
+	.more-menu button,
+	.more-menu a {
+		text-align: left;
+		width: 100%;
+		padding: 0.55rem 0.65rem;
+		border: none;
+		background: transparent;
+		border-radius: 8px;
+		color: var(--text);
+		text-decoration: none;
+		font-size: 0.85rem;
+		min-height: 40px;
+	}
+	.more-menu button:hover,
+	.more-menu a:hover {
+		background: var(--bg-hover);
+	}
+	.secondary {
+		opacity: 0.95;
+	}
+	.link-btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-height: 40px;
+		padding: 0.45rem 0.7rem;
 		border: 1px solid var(--border);
 		border-radius: 8px;
 		color: var(--text-muted);
 		text-decoration: none;
+		font-size: 0.8rem;
 	}
-	.tiny-link:hover {
+	.link-btn:hover {
 		color: var(--text);
 		text-decoration: none;
 	}

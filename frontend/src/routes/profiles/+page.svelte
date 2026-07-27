@@ -438,5 +438,8 @@
 			position: relative;
 			top: 0;
 		}
+		table {
+			font-size: 0.88rem;
+		}
 	}
 </style>

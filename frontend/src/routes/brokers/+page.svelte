@@ -49,34 +49,55 @@
 	{#if brokers.length === 0}
 		<p class="muted" style="margin: 0;">No brokers. Click Sync playbooks.</p>
 	{:else}
-		<table>
-			<thead>
-				<tr>
-					<th>Name</th>
-					<th>Status</th>
-					<th>Version</th>
-					<th>Legal</th>
-					<th>CAPTCHA</th>
-					<th>SLA (days)</th>
-				</tr>
-			</thead>
-			<tbody>
-				{#each brokers as b}
+		<div class="table-scroll desktop-only">
+			<table>
+				<thead>
 					<tr>
-						<td>
+						<th>Name</th>
+						<th>Status</th>
+						<th>Version</th>
+						<th>Legal</th>
+						<th>CAPTCHA</th>
+						<th>SLA (days)</th>
+					</tr>
+				</thead>
+				<tbody>
+					{#each brokers as b}
+						<tr>
+							<td>
+								<strong>{b.name}</strong>
+								<div class="muted" style="font-size: 0.8rem;">{b.id}</div>
+							</td>
+							<td>
+								<span class="badge {b.status === 'enabled' ? 'ok' : ''}">{b.status}</span>
+							</td>
+							<td>{b.playbook_version}</td>
+							<td>{b.legal_basis}</td>
+							<td>{b.has_captcha ? 'yes' : 'no'}</td>
+							<td>{b.expected_processing_days}</td>
+						</tr>
+					{/each}
+				</tbody>
+			</table>
+		</div>
+		<div class="mobile-cards">
+			{#each brokers as b}
+				<article class="mobile-card">
+					<div class="mobile-card-top">
+						<div>
 							<strong>{b.name}</strong>
 							<div class="muted" style="font-size: 0.8rem;">{b.id}</div>
-						</td>
-						<td>
-							<span class="badge {b.status === 'enabled' ? 'ok' : ''}">{b.status}</span>
-						</td>
-						<td>{b.playbook_version}</td>
-						<td>{b.legal_basis}</td>
-						<td>{b.has_captcha ? 'yes' : 'no'}</td>
-						<td>{b.expected_processing_days}</td>
-					</tr>
-				{/each}
-			</tbody>
-		</table>
+						</div>
+						<span class="badge {b.status === 'enabled' ? 'ok' : ''}">{b.status}</span>
+					</div>
+					<div class="mobile-card-meta">
+						<span>v{b.playbook_version}</span>
+						<span>{b.legal_basis}</span>
+						<span>{b.has_captcha ? 'CAPTCHA' : 'no CAPTCHA'}</span>
+						<span>{b.expected_processing_days}d SLA</span>
+					</div>
+				</article>
+			{/each}
+		</div>
 	{/if}
 </section>

@@ -177,40 +177,65 @@
 			<p style="margin: 0;">No jobs yet — start a search above.</p>
 		</div>
 	{:else}
-		<table>
-			<thead>
-				<tr>
-					<th>Type</th>
-					<th>Status <Tip text="Hover a status for a short explanation." /></th>
-					<th>Broker</th>
-					<th>Tries</th>
-					<th>Error / note</th>
-					<th>When</th>
-				</tr>
-			</thead>
-			<tbody>
-				{#each jobs as j}
+		<div class="table-scroll desktop-only">
+			<table>
+				<thead>
 					<tr>
-						<td><code>{j.type}</code></td>
-						<td>
-							<span
-								class="badge {statusClass(j.status)}"
-								title={JOB_STATUS_HELP[j.status] || j.status}
-							>
-								{j.status}
-							</span>
-						</td>
-						<td class="muted">{j.broker_id || '—'}</td>
-						<td>{j.attempts}/{j.max_attempts}</td>
-						<td class="muted" style="font-size: 0.8rem; max-width: 220px;">
-							{j.last_error || '—'}
-						</td>
-						<td class="muted" style="font-size: 0.8rem; white-space: nowrap;">
-							{new Date(j.created_at).toLocaleString()}
-						</td>
+						<th>Type</th>
+						<th>Status <Tip text="Tap ? or hover a status for a short explanation." /></th>
+						<th>Broker</th>
+						<th>Tries</th>
+						<th>Error / note</th>
+						<th>When</th>
 					</tr>
-				{/each}
-			</tbody>
-		</table>
+				</thead>
+				<tbody>
+					{#each jobs as j}
+						<tr>
+							<td><code>{j.type}</code></td>
+							<td>
+								<span
+									class="badge {statusClass(j.status)}"
+									title={JOB_STATUS_HELP[j.status] || j.status}
+								>
+									{j.status}
+								</span>
+							</td>
+							<td class="muted">{j.broker_id || '—'}</td>
+							<td>{j.attempts}/{j.max_attempts}</td>
+							<td class="muted" style="font-size: 0.8rem; max-width: 220px;">
+								{j.last_error || '—'}
+							</td>
+							<td class="muted" style="font-size: 0.8rem; white-space: nowrap;">
+								{new Date(j.created_at).toLocaleString()}
+							</td>
+						</tr>
+					{/each}
+				</tbody>
+			</table>
+		</div>
+		<div class="mobile-cards">
+			{#each jobs as j}
+				<article class="mobile-card">
+					<div class="mobile-card-top">
+						<code>{j.type}</code>
+						<span
+							class="badge {statusClass(j.status)}"
+							title={JOB_STATUS_HELP[j.status] || j.status}
+						>
+							{j.status}
+						</span>
+					</div>
+					<div class="mobile-card-meta">
+						<span>{j.broker_id || 'all brokers'}</span>
+						<span>{j.attempts}/{j.max_attempts} tries</span>
+						<span>{new Date(j.created_at).toLocaleString()}</span>
+					</div>
+					{#if j.last_error}
+						<p class="muted" style="margin: 0; font-size: 0.82rem;">{j.last_error}</p>
+					{/if}
+				</article>
+			{/each}
+		</div>
 	{/if}
 </section>
