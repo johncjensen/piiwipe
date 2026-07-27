@@ -45,7 +45,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PIIWIPE_PLAYBOOKS_DIR=/app/playbooks \
     PIIWIPE_DEBUG=false \
     PLAYWRIGHT_BROWSERS_PATH=/ms-playwright \
-    PYTHONPATH=/app/backend
+    PYTHONPATH=/app/backend \
+    TZ=UTC
 
 # Stay root at runtime: Unraid bind-mounts /data with host ownership that
 # image USER pwuser cannot write. Entrypoint fixes permissions on start.
@@ -57,7 +58,12 @@ COPY playbooks/ ./playbooks/
 COPY --from=frontend-build /frontend/build ./backend/app/static
 COPY docker-entrypoint.sh /docker-entrypoint.sh
 
-RUN pip install --no-cache-dir --upgrade pip setuptools wheel \
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends tzdata \
+    && ln -snf /usr/share/zoneinfo/UTC /etc/localtime \
+    && echo UTC > /etc/timezone \
+    && rm -rf /var/lib/apt/lists/* \
+    && pip install --no-cache-dir --upgrade pip setuptools wheel \
     && pip install --no-cache-dir . \
     && mkdir -p /data/evidence /data/logs \
     && chmod +x /docker-entrypoint.sh \

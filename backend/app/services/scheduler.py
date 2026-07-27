@@ -75,7 +75,9 @@ def start_scheduler() -> AsyncIOScheduler:
         return _scheduler
 
     settings = get_settings()
-    sched = AsyncIOScheduler()
+    # Pin UTC: Playwright base image sets TZ=America/Los_Angeles without zoneinfo,
+    # which crashes tzlocal/APScheduler on get_localzone().
+    sched = AsyncIOScheduler(timezone=timezone.utc)
     sched.add_job(
         _tick_process_jobs,
         "interval",
@@ -83,6 +85,7 @@ def start_scheduler() -> AsyncIOScheduler:
         id="process_jobs",
         replace_existing=True,
         max_instances=1,
+        timezone=timezone.utc,
     )
     sched.add_job(
         _daily_full_scan,
@@ -91,6 +94,7 @@ def start_scheduler() -> AsyncIOScheduler:
         minute=settings.full_scan_cron_minute,
         id="daily_full_scan",
         replace_existing=True,
+        timezone=timezone.utc,
     )
     sched.add_job(
         _daily_retention,
@@ -99,11 +103,12 @@ def start_scheduler() -> AsyncIOScheduler:
         minute=30,
         id="daily_retention",
         replace_existing=True,
+        timezone=timezone.utc,
     )
     sched.start()
     _scheduler = sched
     logger.info(
-        "Scheduler started (poll=%ss, daily scan=%02d:%02d)",
+        "Scheduler started (UTC; poll=%ss, daily scan=%02d:%02d UTC)",
         settings.job_poll_seconds,
         settings.full_scan_cron_hour,
         settings.full_scan_cron_minute,

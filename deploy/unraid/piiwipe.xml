@@ -30,6 +30,7 @@
 
   <Config Name="WebUI Port" Target="8000" Default="18080" Mode="tcp" Description="Container port 8000" Type="Port" Display="always" Required="true" Mask="false">18080</Config>
   <Config Name="Appdata" Target="/data" Default="/mnt/user/appdata/piiwipe" Mode="rw" Description="SQLite, evidence, logs — must be read/write" Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/piiwipe</Config>
+  <Config Name="Timezone" Target="TZ" Default="UTC" Mode="" Description="Container timezone (IANA Continent/City or UTC)" Type="Variable" Display="advanced" Required="false" Mask="false">UTC</Config>
   <Config Name="PUID" Target="PUID" Default="99" Mode="" Description="Optional host UID for /data ownership (Unraid nobody=99)" Type="Variable" Display="advanced" Required="false" Mask="false">99</Config>
   <Config Name="PGID" Target="PGID" Default="100" Mode="" Description="Optional host GID for /data ownership (Unraid users=100)" Type="Variable" Display="advanced" Required="false" Mask="false">100</Config>
 
