@@ -8,6 +8,8 @@ All PII stays on your host. No multi-tenant cloud. Automation + human-in-the-loo
 
 Image: [`ghcr.io/johncjensen/piiwipe`](https://ghcr.io/johncjensen/piiwipe) (published after first push to `main` with GHCR workflow).
 
+![Piiwipe dashboard — exposure score, listings, and automation status](docs/images/dashboard-preview.jpg)
+
 ---
 
 ## Quick start (local)
