@@ -13,8 +13,18 @@ permissions:
 jobs:
   build-and-push:
     runs-on: ubuntu-latest
+    # Fail instead of hanging forever (Playwright base image is large).
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+
+      # Large Playwright base image needs free disk; runners can stall when full.
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
+            /opt/hostedtoolcache/CodeQL /usr/local/share/boost || true
+          docker system prune -af || true
+          df -h
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
@@ -49,3 +59,6 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
           platforms: linux/amd64
+          # Faster, less hang-prone on GHA
+          provenance: false
+          sbom: false
