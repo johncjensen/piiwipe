@@ -10,16 +10,16 @@
 	let authRequired = $state(false);
 
 	const nav = [
-		{ href: '/', label: 'Dashboard' },
-		{ href: '/onboarding', label: 'Onboarding' },
-		{ href: '/profiles', label: 'Profiles' },
-		{ href: '/tasks', label: 'Tasks' },
-		{ href: '/listings', label: 'Listings' },
-		{ href: '/jobs', label: 'Jobs' },
-		{ href: '/letters', label: 'Letters' },
-		{ href: '/brokers', label: 'Brokers' },
-		{ href: '/history', label: 'History' },
-		{ href: '/settings', label: 'Settings' }
+		{ href: '/', label: 'Dashboard', tip: 'Score, chart, and what to do next' },
+		{ href: '/profiles', label: 'Profiles', tip: 'Edit names, aliases, addresses' },
+		{ href: '/jobs', label: 'Scan / Jobs', tip: 'Search brokers for your data' },
+		{ href: '/listings', label: 'Listings', tip: 'Found exposures & opt-out status' },
+		{ href: '/tasks', label: 'Tasks', tip: 'CAPTCHA & manual steps only' },
+		{ href: '/letters', label: 'Letters', tip: 'CCPA / GDPR text to copy' },
+		{ href: '/brokers', label: 'Brokers', tip: 'Enabled people-search sites' },
+		{ href: '/history', label: 'History', tip: 'Audit log of actions' },
+		{ href: '/settings', label: 'Settings', tip: 'System status & retention' },
+		{ href: '/onboarding', label: 'Wizard', tip: 'Add another household member' }
 	];
 
 	onMount(async () => {
@@ -56,11 +56,11 @@
 			</div>
 			<nav>
 				{#each nav as item}
-					<a href={item.href}>{item.label}</a>
+					<a href={item.href} title={item.tip}>{item.label}</a>
 				{/each}
 			</nav>
 			{#if authRequired}
-				<button class="logout" onclick={logout}>Sign out</button>
+				<button class="logout" onclick={logout} title="End your session">Sign out</button>
 			{/if}
 			<p class="footer muted">
 				Set it and forget it.<br />

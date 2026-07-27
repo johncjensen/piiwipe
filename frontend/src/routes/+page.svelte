@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import ExposureChart from '$lib/components/ExposureChart.svelte';
+	import Tip from '$lib/components/Tip.svelte';
 	import { api, type DashboardSummary, type ExposureHistory, type Health } from '$lib/api';
 
 	let summary = $state<DashboardSummary | null>(null);
@@ -44,9 +45,11 @@
 <header class="row" style="justify-content: space-between; margin-bottom: 1.5rem;">
 	<div>
 		<h1 style="margin: 0 0 0.25rem;">Dashboard</h1>
-		<p class="muted" style="margin: 0;">Privacy exposure at a glance</p>
+		<p class="muted" style="margin: 0;">
+			Your privacy HQ — score, open work, and what to do next
+		</p>
 	</div>
-	<button onclick={load} disabled={loading}>Refresh</button>
+	<button onclick={load} disabled={loading} title="Reload stats from the API">Refresh</button>
 </header>
 
 {#if error}
@@ -69,11 +72,50 @@
 				<a class="btn-link" href="/profiles">Profiles</a>
 			</div>
 		</section>
+	{:else}
+		<section class="help-callout" style="margin-bottom: 1.25rem;">
+			<strong>Suggested next step</strong>
+			{#if summary.human_required_open > 0}
+				<ol>
+					<li>
+						Open <a href="/tasks">Tasks</a> — finish CAPTCHA / forms for
+						{summary.human_required_open} item(s).
+					</li>
+					<li>
+						On <a href="/listings">Listings</a>, mark <strong>I submitted</strong> or
+						<strong>It’s gone</strong> when done.
+					</li>
+				</ol>
+			{:else if summary.active_listings > 0}
+				<ol>
+					<li>
+						Open <a href="/listings">Listings</a> — for each hit, click
+						<strong>Start opt-out</strong> or complete the site form.
+					</li>
+					<li>Mark status so your score and rechecks stay accurate.</li>
+				</ol>
+			{:else}
+				<ol>
+					<li>
+						<a href="/jobs">Jobs → Search one broker</a> or <strong>Scan all brokers</strong> to
+						find exposures.
+					</li>
+					<li>
+						Enrich your identity on <a href="/profiles">Profiles</a> (aliases, former addresses).
+					</li>
+				</ol>
+			{/if}
+		</section>
 	{/if}
 
 	<div class="grid stats" style="margin-bottom: 1.25rem;">
 		<div class="card">
-			<div class="stat-label">Exposure score</div>
+			<div class="stat-label">
+				Exposure score
+				<Tip
+					text="100 is clean. Drops when active listings, pending opt-outs, or open human tasks exist. Transparent formula v1."
+				/>
+			</div>
 			<div
 				class="score"
 				class:ok={summary.exposure_score >= 85}
@@ -87,15 +129,24 @@
 			>
 		</div>
 		<div class="card">
-			<div class="stat-label">Active listings</div>
+			<div class="stat-label">
+				Active listings
+				<Tip text="Listings not removed/ignored — places that may still show your data." />
+			</div>
 			<div class="stat-value">{summary.active_listings}</div>
 		</div>
 		<div class="card">
-			<div class="stat-label">Pending opt-outs</div>
+			<div class="stat-label">
+				Pending opt-outs
+				<Tip text="Submitted or waiting on the broker to process removal." />
+			</div>
 			<div class="stat-value">{summary.pending_opt_outs}</div>
 		</div>
 		<div class="card">
-			<div class="stat-label">Needs you</div>
+			<div class="stat-label">
+				Needs you
+				<Tip text="Open human tasks — CAPTCHA, forms, or review. Clear these first." />
+			</div>
 			<div class="stat-value">{summary.human_required_open}</div>
 		</div>
 		<div class="card">

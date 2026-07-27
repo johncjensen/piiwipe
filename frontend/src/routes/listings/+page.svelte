@@ -1,11 +1,14 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import Tip from '$lib/components/Tip.svelte';
 	import { api, type Listing, type Profile, type Broker, type ListingAction } from '$lib/api';
+	import { LISTING_ACTION_HELP, LISTING_STATUS_HELP } from '$lib/help';
 
 	let listings = $state<Listing[]>([]);
 	let profiles = $state<Profile[]>([]);
 	let brokers = $state<Broker[]>([]);
 	let error = $state<string | null>(null);
+	let notice = $state<string | null>(null);
 	let busyId = $state<string | null>(null);
 
 	let profileId = $state('');
@@ -13,16 +16,24 @@
 	let url = $state('');
 	let createTask = $state(true);
 	let saving = $state(false);
+	let filter = $state<'all' | 'active' | 'done'>('all');
 
-	const actions: { id: ListingAction; label: string }[] = [
-		{ id: 'mark_submitted', label: 'Submitted' },
-		{ id: 'mark_pending', label: 'Pending' },
-		{ id: 'mark_removed', label: 'Removed' },
-		{ id: 'mark_relisted', label: 'Relisted' },
-		{ id: 'mark_ignored', label: 'Not me' },
-		{ id: 'needs_human', label: 'Need help' },
-		{ id: 'reopen', label: 'Reopen' }
+	const statusActions: ListingAction[] = [
+		'mark_submitted',
+		'mark_pending',
+		'mark_removed',
+		'mark_relisted',
+		'mark_ignored',
+		'reopen'
 	];
+
+	let filtered = $derived.by(() => {
+		if (filter === 'all') return listings;
+		if (filter === 'done') {
+			return listings.filter((l) => l.status === 'removed' || l.status === 'ignored');
+		}
+		return listings.filter((l) => l.status !== 'removed' && l.status !== 'ignored');
+	});
 
 	async function load() {
 		error = null;
@@ -45,6 +56,7 @@
 		if (!profileId || !brokerId) return;
 		saving = true;
 		error = null;
+		notice = null;
 		try {
 			await api.createListing({
 				profile_id: profileId,
@@ -54,6 +66,7 @@
 				create_human_task: createTask
 			});
 			url = '';
+			notice = 'Listing saved. Use Start opt-out or mark status after you act.';
 			await load();
 		} catch (e) {
 			error = e instanceof Error ? e.message : String(e);
@@ -65,8 +78,10 @@
 	async function act(id: string, action: ListingAction) {
 		busyId = id;
 		error = null;
+		notice = null;
 		try {
 			await api.listingAction(id, action, undefined, action === 'needs_human');
+			notice = `Updated: ${LISTING_ACTION_HELP[action]?.label || action}`;
 			await load();
 		} catch (e) {
 			error = e instanceof Error ? e.message : String(e);
@@ -78,8 +93,10 @@
 	async function queueOptOut(id: string) {
 		busyId = id;
 		error = null;
+		notice = null;
 		try {
 			await api.triggerOptOut(id);
+			notice = 'Opt-out job queued — watch Jobs & Tasks. CAPTCHA often needs you.';
 			await load();
 		} catch (e) {
 			error = e instanceof Error ? e.message : String(e);
@@ -95,25 +112,48 @@
 		return '';
 	}
 
+	function profileName(id: string) {
+		return profiles.find((p) => p.id === id)?.display_name || id.slice(0, 8);
+	}
+
 	onMount(load);
 </script>
 
-<header style="margin-bottom: 1.5rem;">
-	<h1 style="margin: 0 0 0.25rem;">Listings</h1>
-	<p class="muted" style="margin: 0;">
-		Track findings and move them through opt-out → pending → removed
+<header class="page-header" style="margin-bottom: 1.25rem;">
+	<h1>Listings</h1>
+	<p class="page-sub">
+		Every place we found (or you added) your data. Workflow:
+		<strong>confirm it’s you → start opt-out → mark submitted → mark gone</strong>.
 	</p>
 </header>
+
+<section class="help-callout" style="margin-bottom: 1.25rem;">
+	<strong>What each primary action means</strong>
+	<ul>
+		<li>
+			<strong>Start opt-out</strong> — queues automation (may open a Task if CAPTCHA blocks it).
+		</li>
+		<li><strong>I submitted</strong> — you finished the form/email yourself.</li>
+		<li><strong>It’s gone</strong> — listing no longer live; improves your exposure score.</li>
+		<li><strong>Not me</strong> — false match; ignored for scoring.</li>
+	</ul>
+</section>
 
 {#if error}
 	<p class="error">{error}</p>
 {/if}
+{#if notice}
+	<p class="badge ok" style="margin-bottom: 1rem;">{notice}</p>
+{/if}
 
 <section class="card stack" style="margin-bottom: 1.25rem;">
-	<h2 style="margin: 0; font-size: 1.05rem;">Add listing</h2>
+	<h2 style="margin: 0; font-size: 1.05rem;">
+		Add listing manually
+		<Tip text="Use when you found a URL yourself outside of a scan." />
+	</h2>
 	{#if profiles.length === 0}
 		<p class="muted" style="margin: 0;">
-			<a href="/onboarding">Complete onboarding</a> before adding listings.
+			<a href="/onboarding">Complete onboarding</a> first.
 		</p>
 	{:else}
 		<label class="stack" style="gap: 0.35rem;">
@@ -138,67 +178,96 @@
 		</label>
 		<label class="row">
 			<input type="checkbox" bind:checked={createTask} style="width: auto;" />
-			<span>Create human task</span>
+			<span>Also create a reminder task</span>
 		</label>
-		<div class="row">
-			<button class="primary" onclick={addListing} disabled={saving || !profileId}>
-				{saving ? 'Saving…' : 'Save listing'}
-			</button>
-			<a href="/letters">Generate letter →</a>
-		</div>
+		<button class="primary" onclick={addListing} disabled={saving || !profileId}>
+			{saving ? 'Saving…' : 'Save listing'}
+		</button>
 	{/if}
 </section>
 
+<div class="row" style="margin-bottom: 0.75rem; gap: 0.5rem;">
+	<button class:primary={filter === 'active'} class="tiny" onclick={() => (filter = 'active')}
+		>Active</button
+	>
+	<button class:primary={filter === 'done'} class="tiny" onclick={() => (filter = 'done')}
+		>Done / ignored</button
+	>
+	<button class:primary={filter === 'all'} class="tiny" onclick={() => (filter = 'all')}
+		>All</button
+	>
+	<button class="tiny ghost" onclick={load}>Refresh</button>
+</div>
+
 <section class="card">
-	{#if listings.length === 0}
-		<p class="muted" style="margin: 0;">No listings yet.</p>
+	{#if filtered.length === 0}
+		<div class="empty-state">
+			<div class="emoji">🕵️</div>
+			<p style="margin: 0 0 0.5rem;">No listings in this filter.</p>
+			<p class="muted" style="margin: 0; font-size: 0.9rem;">
+				Run a <a href="/jobs">search or full scan</a> to discover exposures.
+			</p>
+		</div>
 	{:else}
 		<table>
 			<thead>
 				<tr>
 					<th>Broker</th>
-					<th>Status</th>
-					<th>Confidence</th>
-					<th>Recheck</th>
-					<th>URL</th>
+					<th>Status <Tip text="Hover a status badge for what it means." /></th>
+					<th>Match</th>
+					<th>Profile</th>
+					<th>Link</th>
 					<th>Actions</th>
 				</tr>
 			</thead>
 			<tbody>
-				{#each listings as li}
+				{#each filtered as li}
 					<tr>
-						<td>{li.broker_id}</td>
-						<td><span class="badge {statusBadge(li.status)}">{li.status}</span></td>
-						<td>{Math.round(li.match_confidence * 100)}%</td>
-						<td class="muted" style="font-size: 0.8rem;">
-							{li.next_recheck_at ? new Date(li.next_recheck_at).toLocaleDateString() : '—'}
+						<td><strong>{li.broker_id}</strong></td>
+						<td>
+							<span
+								class="badge {statusBadge(li.status)}"
+								title={LISTING_STATUS_HELP[li.status] || li.status}
+							>
+								{li.status}
+							</span>
 						</td>
+						<td>{Math.round(li.match_confidence * 100)}%</td>
+						<td class="muted" style="font-size: 0.85rem;">{profileName(li.profile_id)}</td>
 						<td>
 							{#if li.external_url}
-								<a href={li.external_url} target="_blank" rel="noreferrer">open</a>
+								<a href={li.external_url} target="_blank" rel="noreferrer">Open site</a>
 							{:else}
 								<span class="muted">—</span>
 							{/if}
 						</td>
 						<td>
-							<div class="actions">
+							<div class="action-bar">
 								<button
-									class="tiny"
+									class="tiny action-primary"
 									disabled={busyId === li.id}
+									title={LISTING_ACTION_HELP.auto_opt_out.tip}
 									onclick={() => queueOptOut(li.id)}
 								>
-									Auto opt-out
+									{LISTING_ACTION_HELP.auto_opt_out.label}
 								</button>
-								{#each actions as a}
+								{#each statusActions as a}
 									<button
 										class="tiny"
 										disabled={busyId === li.id}
-										onclick={() => act(li.id, a.id)}
+										title={LISTING_ACTION_HELP[a]?.tip || a}
+										onclick={() => act(li.id, a)}
 									>
-										{a.label}
+										{LISTING_ACTION_HELP[a]?.label || a}
 									</button>
 								{/each}
-								<a class="tiny-link" href="/letters">Letter</a>
+								<a
+									class="tiny-link"
+									href="/letters"
+									title={LISTING_ACTION_HELP.letter.tip}
+								>
+									Letter
+								</a>
 							</div>
 						</td>
 					</tr>
@@ -209,19 +278,9 @@
 </section>
 
 <style>
-	.actions {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.35rem;
-		max-width: 280px;
-	}
-	:global(button.tiny) {
-		padding: 0.25rem 0.45rem;
-		font-size: 0.72rem;
-	}
 	.tiny-link {
-		font-size: 0.72rem;
-		padding: 0.25rem 0.45rem;
+		font-size: 0.75rem;
+		padding: 0.3rem 0.5rem;
 		border: 1px solid var(--border);
 		border-radius: 8px;
 		color: var(--text-muted);

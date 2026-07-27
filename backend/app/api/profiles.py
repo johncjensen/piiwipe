@@ -180,6 +180,39 @@ def add_identifier(
     return _identifier_read(ident)
 
 
+@router.patch("/{profile_id}/identifiers/{identifier_id}", response_model=IdentifierRead)
+def update_identifier(
+    profile_id: str,
+    identifier_id: str,
+    body: IdentifierCreate,
+    session: Session = Depends(get_session),
+) -> IdentifierRead:
+    ident = session.get(ProfileIdentifier, identifier_id)
+    if not ident or ident.profile_id != profile_id:
+        raise HTTPException(status_code=404, detail="Identifier not found")
+    profile = session.get(Profile, profile_id)
+    if not profile:
+        raise HTTPException(status_code=404, detail="Profile not found")
+
+    ident.kind = body.kind
+    ident.value_json = encrypt_value_json(body.value_json)
+    ident.is_current = body.is_current
+    ident.notes = body.notes
+    session.add(ident)
+    profile.updated_at = datetime.now(timezone.utc)
+    session.add(profile)
+    log_event(
+        session,
+        action="profile.identifier_updated",
+        entity_type="profile",
+        entity_id=profile_id,
+        detail={"identifier_id": identifier_id, "kind": body.kind.value},
+    )
+    session.commit()
+    session.refresh(ident)
+    return _identifier_read(ident)
+
+
 @router.delete("/{profile_id}/identifiers/{identifier_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_identifier(
     profile_id: str,

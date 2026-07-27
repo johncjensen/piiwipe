@@ -289,13 +289,49 @@ export const api = {
 			method: 'POST',
 			body: JSON.stringify(body)
 		}),
+	updateProfile: (
+		id: string,
+		body: {
+			display_name?: string;
+			is_primary?: boolean;
+			notes?: string | null;
+			archived?: boolean;
+		}
+	) =>
+		request<ProfileWithIdentifiers>(`/api/profiles/${id}`, {
+			method: 'PATCH',
+			body: JSON.stringify(body)
+		}),
 	addIdentifier: (
 		profileId: string,
-		body: { kind: string; value_json: Record<string, unknown>; is_current?: boolean }
+		body: {
+			kind: string;
+			value_json: Record<string, unknown>;
+			is_current?: boolean;
+			notes?: string | null;
+		}
 	) =>
 		request<Identifier>(`/api/profiles/${profileId}/identifiers`, {
 			method: 'POST',
 			body: JSON.stringify(body)
+		}),
+	updateIdentifier: (
+		profileId: string,
+		identifierId: string,
+		body: {
+			kind: string;
+			value_json: Record<string, unknown>;
+			is_current?: boolean;
+			notes?: string | null;
+		}
+	) =>
+		request<Identifier>(`/api/profiles/${profileId}/identifiers/${identifierId}`, {
+			method: 'PATCH',
+			body: JSON.stringify(body)
+		}),
+	deleteIdentifier: (profileId: string, identifierId: string) =>
+		request<void>(`/api/profiles/${profileId}/identifiers/${identifierId}`, {
+			method: 'DELETE'
 		}),
 	listTasks: (openOnly = true) =>
 		request<HumanTask[]>(`/api/tasks${openOnly ? '?open_only=true' : ''}`),
