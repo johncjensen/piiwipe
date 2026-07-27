@@ -47,24 +47,26 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PLAYWRIGHT_BROWSERS_PATH=/ms-playwright \
     PYTHONPATH=/app/backend
 
-# Install as root, then drop to pwuser (provided by Playwright image).
+# Stay root at runtime: Unraid bind-mounts /data with host ownership that
+# image USER pwuser cannot write. Entrypoint fixes permissions on start.
 USER root
 
 COPY pyproject.toml README.md ./
 COPY backend/ ./backend/
 COPY playbooks/ ./playbooks/
 COPY --from=frontend-build /frontend/build ./backend/app/static
+COPY docker-entrypoint.sh /docker-entrypoint.sh
 
-# Non-editable install (deps + package). PYTHONPATH also loads /app/backend for app-dir.
 RUN pip install --no-cache-dir --upgrade pip setuptools wheel \
     && pip install --no-cache-dir . \
-    && mkdir -p /data \
-    && chown -R pwuser:pwuser /data /app
+    && mkdir -p /data/evidence /data/logs \
+    && chmod +x /docker-entrypoint.sh \
+    && chmod -R a+rX /app
 
-USER pwuser
 VOLUME ["/data"]
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
     CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health')"
 
+ENTRYPOINT ["/docker-entrypoint.sh"]
 CMD ["uvicorn", "app.main:app", "--app-dir", "/app/backend", "--host", "0.0.0.0", "--port", "8000"]

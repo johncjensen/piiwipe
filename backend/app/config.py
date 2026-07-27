@@ -87,9 +87,15 @@ class Settings(BaseSettings):
         return bool(self.encryption_key.strip())
 
     def ensure_dirs(self) -> None:
-        self.data_dir.mkdir(parents=True, exist_ok=True)
-        self.evidence_dir.mkdir(parents=True, exist_ok=True)
-        self.logs_dir.mkdir(parents=True, exist_ok=True)
+        for path in (self.data_dir, self.evidence_dir, self.logs_dir):
+            try:
+                path.mkdir(parents=True, exist_ok=True)
+            except PermissionError as exc:
+                raise PermissionError(
+                    f"Cannot create {path}. On Unraid, map appdata to /data with "
+                    "read/write access (container entrypoint also fixes permissions "
+                    "when running as root)."
+                ) from exc
 
 
 @lru_cache

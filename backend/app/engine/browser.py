@@ -43,9 +43,15 @@ async def start_browser_pool() -> None:
 
         _sem = asyncio.Semaphore(max(1, settings.browser_concurrency))
         _playwright = await async_playwright().start()
+        # --no-sandbox: required when container runs as root (Unraid volume mounts)
         _browser = await _playwright.chromium.launch(
             headless=settings.browser_headless,
-            args=["--disable-blink-features=AutomationControlled"],
+            args=[
+                "--disable-blink-features=AutomationControlled",
+                "--no-sandbox",
+                "--disable-dev-shm-usage",
+                "--disable-setuid-sandbox",
+            ],
         )
         logger.info(
             "Browser pool started (concurrency=%s headless=%s)",
