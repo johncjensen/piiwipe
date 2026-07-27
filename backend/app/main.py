@@ -118,11 +118,34 @@ def health() -> HealthResponse:
 
 app.mount("/api", api)
 
+# SvelteKit adapter-static emits index.html + /_app/* (not /assets/*).
 _static_dir = Path(__file__).resolve().parent / "static"
 if _static_dir.is_dir() and (_static_dir / "index.html").exists():
-    app.mount("/assets", StaticFiles(directory=_static_dir / "assets"), name="assets")
+    _app_assets = _static_dir / "_app"
+    if _app_assets.is_dir():
+        app.mount("/_app", StaticFiles(directory=_app_assets), name="sveltekit_app")
+
+    def _safe_static_file(relative: str) -> Path | None:
+        """Return a file under static/ if it exists (no path traversal)."""
+        if not relative or relative.startswith("/"):
+            return None
+        candidate = (_static_dir / relative).resolve()
+        root = _static_dir.resolve()
+        try:
+            candidate.relative_to(root)
+        except ValueError:
+            return None
+        return candidate if candidate.is_file() else None
+
+    @app.get("/")
+    async def spa_root():
+        return FileResponse(_static_dir / "index.html")
 
     @app.get("/{full_path:path}")
-    async def spa_fallback(full_path: str):  # noqa: ARG001
-        index = _static_dir / "index.html"
-        return FileResponse(index)
+    async def spa_fallback(full_path: str):
+        # Serve prerendered HTML or other static files when present
+        for rel in (full_path, f"{full_path}.html", f"{full_path}/index.html"):
+            found = _safe_static_file(rel)
+            if found is not None:
+                return FileResponse(found)
+        return FileResponse(_static_dir / "index.html")
