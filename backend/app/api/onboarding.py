@@ -1,4 +1,4 @@
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, Field
@@ -178,7 +178,7 @@ def complete_onboarding(
 
     if body.mark_complete:
         set_setting(session, "onboarding_complete", True)
-        set_setting(session, "onboarding_completed_at", datetime.now(UTC).isoformat())
+        set_setting(session, "onboarding_completed_at", datetime.now(timezone.utc).isoformat())
 
     log_event(
         session,

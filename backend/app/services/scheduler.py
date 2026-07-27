@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from sqlmodel import Session, select
@@ -55,7 +55,7 @@ async def _daily_full_scan() -> None:
             session,
             job_type=JobType.full_scan,
             priority=50,
-            payload={"source": "cron", "at": datetime.now(UTC).isoformat()},
+            payload={"source": "cron", "at": datetime.now(timezone.utc).isoformat()},
         )
         for profile in session.exec(select(Profile).where(Profile.archived_at.is_(None))).all():
             snapshot_exposure(session, profile.id)

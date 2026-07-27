@@ -1,4 +1,4 @@
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlmodel import Session, select
@@ -127,11 +127,11 @@ def update_profile(
     if body.notes is not None:
         profile.notes = body.notes
     if body.archived is True and profile.archived_at is None:
-        profile.archived_at = datetime.now(UTC)
+        profile.archived_at = datetime.now(timezone.utc)
     elif body.archived is False:
         profile.archived_at = None
 
-    profile.updated_at = datetime.now(UTC)
+    profile.updated_at = datetime.now(timezone.utc)
     session.add(profile)
     log_event(
         session,
@@ -166,7 +166,7 @@ def add_identifier(
         notes=body.notes,
     )
     session.add(ident)
-    profile.updated_at = datetime.now(UTC)
+    profile.updated_at = datetime.now(timezone.utc)
     session.add(profile)
     log_event(
         session,

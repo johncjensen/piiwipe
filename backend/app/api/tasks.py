@@ -1,4 +1,4 @@
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlmodel import Session, select
@@ -74,7 +74,7 @@ def resolve_task(
 
     task.status = body.status
     task.resolution_notes = body.resolution_notes
-    task.resolved_at = datetime.now(UTC)
+    task.resolved_at = datetime.now(timezone.utc)
     session.add(task)
     log_event(
         session,

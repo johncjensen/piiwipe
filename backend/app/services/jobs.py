@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from typing import Any
 
 from sqlmodel import Session, col, select
@@ -31,7 +31,7 @@ def enqueue_job(
         broker_id=broker_id,
         listing_id=listing_id,
         priority=priority,
-        scheduled_for=scheduled_for or datetime.now(UTC),
+        scheduled_for=scheduled_for or datetime.now(timezone.utc),
         payload_json=payload or {},
         max_attempts=max_attempts,
     )
@@ -64,7 +64,7 @@ def list_jobs(
 
 def claim_next_job(session: Session) -> Job | None:
     """Pick highest priority due job and mark running."""
-    now = datetime.now(UTC)
+    now = datetime.now(timezone.utc)
     stmt = (
         select(Job)
         .where(Job.status == JobStatus.queued)
@@ -93,7 +93,7 @@ def finish_job(
     payload_update: dict[str, Any] | None = None,
 ) -> Job:
     job.status = status
-    job.finished_at = datetime.now(UTC)
+    job.finished_at = datetime.now(timezone.utc)
     job.last_error = error
     if payload_update:
         merged = dict(job.payload_json or {})
@@ -117,12 +117,12 @@ def requeue_or_fail(session: Session, job: Job, error: str) -> Job:
     if job.attempts < job.max_attempts:
         job.status = JobStatus.queued
         job.last_error = error
-        job.scheduled_for = datetime.now(UTC)
+        job.scheduled_for = datetime.now(timezone.utc)
         # exponential-ish backoff via payload
         backoff = min(3600, 30 * (2 ** max(0, job.attempts - 1)))
         from datetime import timedelta
 
-        job.scheduled_for = datetime.now(UTC) + timedelta(seconds=backoff)
+        job.scheduled_for = datetime.now(timezone.utc) + timedelta(seconds=backoff)
         job.started_at = None
         job.finished_at = None
         session.add(job)

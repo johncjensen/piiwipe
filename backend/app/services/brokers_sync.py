@@ -1,6 +1,6 @@
 """Sync YAML playbooks into the brokers table."""
 
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 
 from sqlmodel import Session, select
 
@@ -11,7 +11,7 @@ from app.models.tables import Broker
 
 def sync_brokers_from_playbooks(session: Session, loader: PlaybookLoader) -> int:
     playbooks = loader.load_all(validate=True)
-    now = datetime.now(UTC)
+    now = datetime.now(timezone.utc)
     count = 0
 
     for pb in playbooks:

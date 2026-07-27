@@ -1,4 +1,4 @@
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -88,17 +88,17 @@ def _apply_status(
     broker: Broker | None = None,
 ) -> None:
     listing.status = new_status
-    listing.last_seen_at = datetime.now(UTC)
+    listing.last_seen_at = datetime.now(timezone.utc)
     if notes is not None:
         listing.notes = notes
     if new_status == ListingStatus.removed:
-        listing.removed_at = datetime.now(UTC)
+        listing.removed_at = datetime.now(timezone.utc)
         days = schedule_recheck_days
         if days is None and broker:
             days = max(broker.expected_processing_days, 30)
         if days is None:
             days = 30
-        listing.next_recheck_at = datetime.now(UTC) + timedelta(days=days)
+        listing.next_recheck_at = datetime.now(timezone.utc) + timedelta(days=days)
     elif new_status in (
         ListingStatus.opt_out_submitted,
         ListingStatus.pending_removal,
@@ -108,12 +108,12 @@ def _apply_status(
             days = broker.expected_processing_days
         if days is None:
             days = 14
-        listing.next_recheck_at = datetime.now(UTC) + timedelta(days=days)
+        listing.next_recheck_at = datetime.now(timezone.utc) + timedelta(days=days)
     elif new_status == ListingStatus.relisted:
         listing.removed_at = None
         listing.next_recheck_at = None
     elif schedule_recheck_days is not None:
-        listing.next_recheck_at = datetime.now(UTC) + timedelta(days=schedule_recheck_days)
+        listing.next_recheck_at = datetime.now(timezone.utc) + timedelta(days=schedule_recheck_days)
 
 
 @router.get("", response_model=list[ListingRead])
@@ -247,7 +247,7 @@ def listing_quick_action(
                 listing_id=listing.id,
                 method=OptOutMethod.human,
                 status="submitted" if body.action == "mark_submitted" else "pending",
-                completed_at=datetime.now(UTC)
+                completed_at=datetime.now(timezone.utc)
                 if body.action == "mark_submitted"
                 else None,
             )

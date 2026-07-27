@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
 
@@ -16,7 +16,7 @@ def evidence_root() -> Path:
 
 
 def new_evidence_dir(kind: str, job_id: str | None = None) -> Path:
-    day = datetime.now(UTC).strftime("%Y-%m-%d")
+    day = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     base = evidence_root() / day / kind
     if job_id:
         base = base / job_id[:8]

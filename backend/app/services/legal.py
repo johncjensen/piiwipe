@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -158,7 +158,7 @@ def build_context(
         identity_lines.append(f"Notes: {extra_notes}")
 
     return {
-        "today": datetime.now(UTC).strftime("%B %d, %Y"),
+        "today": datetime.now(timezone.utc).strftime("%B %d, %Y"),
         "full_name": full_name,
         "contact_email": contact_email,
         "contact_phone": contact_phone,

@@ -1,4 +1,4 @@
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
@@ -128,12 +128,12 @@ def exposure_history(
     if recent is not None:
         ts = recent.captured_at
         if ts.tzinfo is None:
-            ts = ts.replace(tzinfo=UTC)
-        need_snap = (datetime.now(UTC) - ts).total_seconds() > 3600
+            ts = ts.replace(tzinfo=timezone.utc)
+        need_snap = (datetime.now(timezone.utc) - ts).total_seconds() > 3600
     if need_snap:
         snapshot_exposure(session, profile.id)
 
-    cutoff = datetime.now(UTC) - timedelta(days=days)
+    cutoff = datetime.now(timezone.utc) - timedelta(days=days)
     rows = list(
         session.exec(
             select(ExposureSnapshot)

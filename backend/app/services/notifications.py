@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import logging
-from enum import StrEnum
+from enum import Enum
 
 import httpx
 
@@ -12,7 +12,7 @@ from app.config import get_settings
 logger = logging.getLogger("piiwipe.notify")
 
 
-class NotifyKind(StrEnum):
+class NotifyKind(str, Enum):
     finding = "finding"
     human_required = "human_required"
     monthly_summary = "monthly_summary"

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 import shutil
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 from sqlmodel import Session, col, select
 
@@ -23,13 +23,13 @@ def purge_evidence(days: int | None = None) -> int:
     root = settings.evidence_dir
     if not root.exists():
         return 0
-    cutoff = datetime.now(UTC) - timedelta(days=retain)
+    cutoff = datetime.now(timezone.utc) - timedelta(days=retain)
     removed = 0
     for day_dir in root.iterdir():
         if not day_dir.is_dir():
             continue
         try:
-            day = datetime.strptime(day_dir.name, "%Y-%m-%d").replace(tzinfo=UTC)
+            day = datetime.strptime(day_dir.name, "%Y-%m-%d").replace(tzinfo=timezone.utc)
         except ValueError:
             continue
         if day < cutoff:
@@ -44,7 +44,7 @@ def purge_audit(session: Session, days: int | None = None) -> int:
     retain = settings.audit_retention_days if days is None else days
     if retain <= 0:
         return 0
-    cutoff = datetime.now(UTC) - timedelta(days=retain)
+    cutoff = datetime.now(timezone.utc) - timedelta(days=retain)
     rows = list(
         session.exec(select(AuditEvent).where(col(AuditEvent.ts) < cutoff)).all()
     )

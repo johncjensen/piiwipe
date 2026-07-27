@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import logging
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 from sqlmodel import Session, select
@@ -128,7 +128,7 @@ async def _job_health_check(session: Session, job: Job) -> Job:
             {"name": "shot", "action": "screenshot"},
         ]
     if not steps:
-        broker.last_health_ok_at = datetime.now(UTC)
+        broker.last_health_ok_at = datetime.now(timezone.utc)
         broker.last_health_error = None
         session.add(broker)
         return finish_job(
@@ -165,7 +165,7 @@ async def _job_health_check(session: Session, job: Job) -> Job:
             )
 
     if result.ok:
-        broker.last_health_ok_at = datetime.now(UTC)
+        broker.last_health_ok_at = datetime.now(timezone.utc)
         broker.last_health_error = None
         if broker.status == BrokerStatus.broken:
             broker.status = BrokerStatus.enabled if pb.enabled else BrokerStatus.disabled
@@ -328,7 +328,7 @@ def _ingest_matches(
             )
         ).first()
         if existing:
-            existing.last_seen_at = datetime.now(UTC)
+            existing.last_seen_at = datetime.now(timezone.utc)
             if existing.status in (ListingStatus.removed, ListingStatus.ignored):
                 existing.status = ListingStatus.relisted
             session.add(existing)
@@ -470,7 +470,7 @@ async def _job_opt_out(session: Session, job: Job) -> Job:
         error_message=result.error,
         playbook_step_failed=result.failed_step,
         solver_used=any(s.action == "solve_captcha" and s.ok for s in result.steps),
-        completed_at=datetime.now(UTC) if result.ok else None,
+        completed_at=datetime.now(timezone.utc) if result.ok else None,
     )
     session.add(attempt)
 
@@ -513,7 +513,7 @@ async def _job_opt_out(session: Session, job: Job) -> Job:
     listing.status = ListingStatus.opt_out_submitted
     broker = session.get(Broker, listing.broker_id)
     days = broker.expected_processing_days if broker else 14
-    listing.next_recheck_at = datetime.now(UTC) + timedelta(days=days)
+    listing.next_recheck_at = datetime.now(timezone.utc) + timedelta(days=days)
     session.add(listing)
     # schedule recheck job
     enqueue_job(
@@ -571,7 +571,7 @@ async def _job_recheck(session: Session, job: Job) -> Job:
     )
     # In dry-run, extract always invents a match — treat dry-run recheck as still pending
     if get_settings().dry_run:
-        listing.next_recheck_at = datetime.now(UTC) + timedelta(days=30)
+        listing.next_recheck_at = datetime.now(timezone.utc) + timedelta(days=30)
         session.add(listing)
         session.commit()
         return finish_job(
@@ -615,8 +615,8 @@ async def _job_recheck(session: Session, job: Job) -> Job:
         )
     elif not still_there:
         listing.status = ListingStatus.removed
-        listing.removed_at = datetime.now(UTC)
-        listing.next_recheck_at = datetime.now(UTC) + timedelta(days=90)
+        listing.removed_at = datetime.now(timezone.utc)
+        listing.next_recheck_at = datetime.now(timezone.utc) + timedelta(days=90)
         session.add(listing)
         enqueue_job(
             session,
@@ -629,7 +629,7 @@ async def _job_recheck(session: Session, job: Job) -> Job:
         )
         session.commit()
     else:
-        listing.next_recheck_at = datetime.now(UTC) + timedelta(days=30)
+        listing.next_recheck_at = datetime.now(timezone.utc) + timedelta(days=30)
         session.add(listing)
         session.commit()
 

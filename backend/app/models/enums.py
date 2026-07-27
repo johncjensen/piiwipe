@@ -1,7 +1,7 @@
-from enum import StrEnum
+from enum import Enum
 
 
-class IdentifierKind(StrEnum):
+class IdentifierKind(str, Enum):
     full_name = "full_name"
     alias = "alias"
     email = "email"
@@ -12,13 +12,13 @@ class IdentifierKind(StrEnum):
     username = "username"
 
 
-class BrokerStatus(StrEnum):
+class BrokerStatus(str, Enum):
     enabled = "enabled"
     disabled = "disabled"
     broken = "broken"
 
 
-class ListingStatus(StrEnum):
+class ListingStatus(str, Enum):
     found = "found"
     opt_out_submitted = "opt_out_submitted"
     pending_removal = "pending_removal"
@@ -29,7 +29,7 @@ class ListingStatus(StrEnum):
     ignored = "ignored"
 
 
-class JobType(StrEnum):
+class JobType(str, Enum):
     full_scan = "full_scan"
     targeted_search = "targeted_search"
     opt_out = "opt_out"
@@ -37,7 +37,7 @@ class JobType(StrEnum):
     health_check = "health_check"
 
 
-class JobStatus(StrEnum):
+class JobStatus(str, Enum):
     queued = "queued"
     running = "running"
     succeeded = "succeeded"
@@ -46,21 +46,21 @@ class JobStatus(StrEnum):
     needs_human = "needs_human"
 
 
-class TaskPriority(StrEnum):
+class TaskPriority(str, Enum):
     low = "low"
     normal = "normal"
     high = "high"
     urgent = "urgent"
 
 
-class TaskStatus(StrEnum):
+class TaskStatus(str, Enum):
     open = "open"
     in_progress = "in_progress"
     done = "done"
     dismissed = "dismissed"
 
 
-class OptOutMethod(StrEnum):
+class OptOutMethod(str, Enum):
     form = "form"
     email = "email"
     mail = "mail"
@@ -68,7 +68,7 @@ class OptOutMethod(StrEnum):
     human = "human"
 
 
-class NotificationEvent(StrEnum):
+class NotificationEvent(str, Enum):
     finding = "finding"
     human_required = "human_required"
     monthly_summary = "monthly_summary"
