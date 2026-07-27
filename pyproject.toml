@@ -3,7 +3,8 @@ name = "piiwipe"
 version = "1.0.0"
 description = "Personal data broker / people-search removal system for Unraid"
 readme = "README.md"
-requires-python = ">=3.12"
+# Playwright Docker base (Ubuntu Jammy) ships Python 3.10; keep floor compatible.
+requires-python = ">=3.10"
 dependencies = [
     "fastapi>=0.115.0",
     "uvicorn[standard]>=0.32.0",
@@ -15,7 +16,8 @@ dependencies = [
     "pyyaml>=6.0.2",
     "jsonschema>=4.23.0",
     "httpx>=0.27.0",
-    "playwright>=1.49.0",
+    # Pin to match mcr.microsoft.com/playwright/python:v1.49.1-* browsers
+    "playwright==1.49.1",
     "cryptography>=43.0.0",
 ]
 
@@ -33,6 +35,9 @@ build-backend = "setuptools.build_meta"
 [tool.setuptools.packages.find]
 where = ["backend"]
 include = ["app*"]
+
+[tool.setuptools.package-data]
+app = ["templates/**/*", "static/**/*"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

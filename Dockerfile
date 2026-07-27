@@ -4,7 +4,7 @@
 FROM node:22-alpine AS frontend-build
 WORKDIR /frontend
 COPY frontend/package.json frontend/package-lock.json* ./
-RUN npm install
+RUN npm ci || npm install
 COPY frontend/ ./
 RUN npm run build
 
@@ -24,7 +24,8 @@ COPY pyproject.toml README.md ./
 COPY backend/ ./backend/
 COPY playbooks/ ./playbooks/
 
-RUN pip install --no-cache-dir -e ".[dev]"
+RUN pip install --no-cache-dir --upgrade pip setuptools wheel \
+    && pip install --no-cache-dir -e ".[dev]"
 
 RUN mkdir -p /data && useradd --create-home --uid 1000 piiwipe \
     && chown -R piiwipe:piiwipe /data /app
@@ -34,7 +35,7 @@ EXPOSE 8000
 CMD ["uvicorn", "app.main:app", "--app-dir", "/app/backend", "--host", "0.0.0.0", "--port", "8000", "--reload"]
 
 # ---------- Production runtime ----------
-# Playwright base keeps browser binaries aligned with the Playwright Python package.
+# Browsers are preinstalled; Python on Jammy base is 3.10 (see requires-python).
 FROM mcr.microsoft.com/playwright/python:v1.49.1-jammy AS production
 
 WORKDIR /app
@@ -42,14 +43,21 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIIWIPE_DATA_DIR=/data \
     PIIWIPE_PLAYBOOKS_DIR=/app/playbooks \
-    PIIWIPE_DEBUG=false
+    PIIWIPE_DEBUG=false \
+    PLAYWRIGHT_BROWSERS_PATH=/ms-playwright \
+    PYTHONPATH=/app/backend
+
+# Install as root, then drop to pwuser (provided by Playwright image).
+USER root
 
 COPY pyproject.toml README.md ./
 COPY backend/ ./backend/
 COPY playbooks/ ./playbooks/
 COPY --from=frontend-build /frontend/build ./backend/app/static
 
-RUN pip install --no-cache-dir -e . \
+# Non-editable install (deps + package). PYTHONPATH also loads /app/backend for app-dir.
+RUN pip install --no-cache-dir --upgrade pip setuptools wheel \
+    && pip install --no-cache-dir . \
     && mkdir -p /data \
     && chown -R pwuser:pwuser /data /app
 
