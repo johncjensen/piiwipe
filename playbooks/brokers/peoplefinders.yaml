@@ -1,0 +1,40 @@
+id: peoplefinders
+name: PeopleFinders
+version: "0.1.0"
+category: people_search
+priority: 74
+enabled: true
+legal_basis: ccpa
+expected_processing_days: 21
+has_captcha: true
+website_url: https://www.peoplefinders.com
+opt_out_url: https://www.peoplefinders.com/opt-out
+
+search:
+  method: form
+  steps:
+    - name: open
+      action: goto
+      url: https://www.peoplefinders.com
+    - name: shot
+      action: screenshot
+    - name: extract
+      action: extract
+
+opt_out:
+  method: form
+  steps:
+    - name: open_optout
+      action: goto
+      url: https://www.peoplefinders.com/opt-out
+    - name: shot
+      action: screenshot
+    - name: human
+      action: human
+      message: Complete PeopleFinders opt-out at https://www.peoplefinders.com/opt-out
+
+rate_limit:
+  min_delay_seconds: 10
+  max_per_hour: 4
+
+notes: Official opt-out path; expect email confirmation delays.

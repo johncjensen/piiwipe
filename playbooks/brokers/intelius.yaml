@@ -1,0 +1,40 @@
+id: intelius
+name: Intelius
+version: "0.1.0"
+category: data_broker
+priority: 75
+enabled: true
+legal_basis: ccpa
+expected_processing_days: 21
+has_captcha: true
+website_url: https://www.intelius.com
+opt_out_url: https://www.intelius.com/opt-out
+
+search:
+  method: form
+  steps:
+    - name: open
+      action: goto
+      url: https://www.intelius.com
+    - name: shot
+      action: screenshot
+    - name: extract
+      action: extract
+
+opt_out:
+  method: form
+  steps:
+    - name: open_optout
+      action: goto
+      url: https://www.intelius.com/opt-out
+    - name: shot
+      action: screenshot
+    - name: human
+      action: human
+      message: Complete Intelius opt-out at https://www.intelius.com/opt-out
+
+rate_limit:
+  min_delay_seconds: 10
+  max_per_hour: 4
+
+notes: Part of larger people-search family; verify opt-out URL if redirected.

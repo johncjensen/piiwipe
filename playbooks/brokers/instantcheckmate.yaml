@@ -1,0 +1,40 @@
+id: instantcheckmate
+name: Instant Checkmate
+version: "0.1.0"
+category: people_search
+priority: 73
+enabled: true
+legal_basis: ccpa
+expected_processing_days: 14
+has_captcha: true
+website_url: https://www.instantcheckmate.com
+opt_out_url: https://www.instantcheckmate.com/optout
+
+search:
+  method: form
+  steps:
+    - name: open
+      action: goto
+      url: https://www.instantcheckmate.com
+    - name: shot
+      action: screenshot
+    - name: extract
+      action: extract
+
+opt_out:
+  method: form
+  steps:
+    - name: open_optout
+      action: goto
+      url: https://www.instantcheckmate.com/optout
+    - name: shot
+      action: screenshot
+    - name: human
+      action: human
+      message: Complete Instant Checkmate opt-out (search record then suppress).
+
+rate_limit:
+  min_delay_seconds: 10
+  max_per_hour: 4
+
+notes: Same broader ecosystem as other paid people-search brands.

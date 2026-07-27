@@ -1,0 +1,33 @@
+# Curated broker registry overview (enabled flags live in each playbook).
+version: "1.0.0"
+brokers:
+  - id: manual_optout
+    tier: utility
+  - id: example_com
+    tier: demo
+  - id: truepeoplesearch
+    tier: high_value
+  - id: fastpeoplesearch
+    tier: high_value
+  - id: spokeo
+    tier: high_value
+  - id: whitepages
+    tier: high_value
+  - id: cyberbackgroundchecks
+    tier: high_value
+  - id: beenverified
+    tier: high_value
+  - id: radaris
+    tier: high_value
+  - id: thatsthem
+    tier: medium
+  - id: intelius
+    tier: medium
+  - id: peoplefinders
+    tier: medium
+  - id: instantcheckmate
+    tier: medium
+  - id: usphonebook
+    tier: medium
+  - id: mylife
+    tier: medium

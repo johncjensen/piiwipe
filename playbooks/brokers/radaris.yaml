@@ -1,0 +1,42 @@
+id: radaris
+name: Radaris
+version: "0.1.0"
+category: people_search
+priority: 80
+enabled: true
+legal_basis: ccpa
+expected_processing_days: 21
+has_captcha: true
+website_url: https://radaris.com
+opt_out_url: https://radaris.com/control/privacy
+
+search:
+  method: form
+  steps:
+    - name: open
+      action: goto
+      url: https://radaris.com
+    - name: shot
+      action: screenshot
+    - name: extract
+      action: extract
+
+opt_out:
+  method: form
+  steps:
+    - name: open_privacy
+      action: goto
+      url: https://radaris.com/control/privacy
+    - name: shot
+      action: screenshot
+    - name: human
+      action: human
+      message: >
+        Complete Radaris privacy/opt-out at https://radaris.com/control/privacy
+        (account or email verification may be required).
+
+rate_limit:
+  min_delay_seconds: 10
+  max_per_hour: 4
+
+notes: Privacy control panel changes often; human path is reliable.

@@ -1,0 +1,56 @@
+id: spokeo
+name: Spokeo
+version: "0.1.0"
+category: people_search
+priority: 90
+enabled: true
+legal_basis: ccpa
+expected_processing_days: 14
+has_captcha: true
+website_url: https://www.spokeo.com
+opt_out_url: https://www.spokeo.com/optout
+
+search:
+  method: url_template
+  steps:
+    - name: open_search
+      action: goto
+      url: "https://www.spokeo.com/{last_name}-{first_name}"
+    - name: wait_results
+      action: wait
+      timeout_ms: 2500
+    - name: shot
+      action: screenshot
+    - name: extract
+      action: extract
+
+opt_out:
+  method: form
+  steps:
+    - name: open_optout
+      action: goto
+      url: https://www.spokeo.com/optout
+    - name: fill_url_or_email
+      action: fill
+      selectors:
+        - "input[name='email']"
+        - "input[type='email']"
+        - "#email"
+      value_from: email
+      optional: true
+    - name: captcha
+      action: solve_captcha
+      optional: true
+    - name: human_if_stuck
+      action: human
+      message: >
+        Complete Spokeo opt-out at https://www.spokeo.com/optout
+        (often requires listing URL + CAPTCHA). Attach screenshots from evidence.
+
+rate_limit:
+  min_delay_seconds: 8
+  max_per_hour: 6
+
+notes: |
+  High-value people-search. Opt-out page frequently uses CAPTCHA.
+  Prefer submitting the public profile URL when available.

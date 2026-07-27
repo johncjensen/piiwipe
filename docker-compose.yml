@@ -1,0 +1,40 @@
+services:
+  piiwipe:
+    image: ghcr.io/johncjensen/piiwipe:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: production
+    ports:
+      - "18080:8000"
+    environment:
+      PIIWIPE_DATA_DIR: /data
+      PIIWIPE_PLAYBOOKS_DIR: /app/playbooks
+      PIIWIPE_BROWSER_CONCURRENCY: "2"
+      PIIWIPE_DEBUG: "false"
+      PIIWIPE_DRY_RUN: ${PIIWIPE_DRY_RUN:-false}
+      PIIWIPE_AUTH_PASSWORD: ${PIIWIPE_AUTH_PASSWORD:-}
+      PIIWIPE_ENCRYPTION_KEY: ${PIIWIPE_ENCRYPTION_KEY:-}
+      PIIWIPE_EVIDENCE_RETENTION_DAYS: ${PIIWIPE_EVIDENCE_RETENTION_DAYS:-90}
+      PIIWIPE_CAPSOLVER_API_KEY: ${PIIWIPE_CAPSOLVER_API_KEY:-}
+      PIIWIPE_NOTIFY_NTFY_URL: ${PIIWIPE_NOTIFY_NTFY_URL:-}
+      PIIWIPE_NOTIFY_DISCORD_WEBHOOK: ${PIIWIPE_NOTIFY_DISCORD_WEBHOOK:-}
+    volumes:
+      - piiwipe-data:/data
+    shm_size: "1gb"
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health')",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+volumes:
+  piiwipe-data:

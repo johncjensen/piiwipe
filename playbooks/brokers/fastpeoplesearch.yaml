@@ -1,0 +1,42 @@
+id: fastpeoplesearch
+name: FastPeopleSearch
+version: "0.1.0"
+category: people_search
+priority: 91
+enabled: true
+legal_basis: generic
+expected_processing_days: 7
+has_captcha: true
+website_url: https://www.fastpeoplesearch.com
+opt_out_url: https://www.fastpeoplesearch.com/removal
+
+search:
+  method: url_template
+  steps:
+    - name: open
+      action: goto
+      url: "https://www.fastpeoplesearch.com/name/{first_name}-{last_name}"
+    - name: shot
+      action: screenshot
+    - name: extract
+      action: extract
+
+opt_out:
+  method: form
+  steps:
+    - name: open_removal
+      action: goto
+      url: https://www.fastpeoplesearch.com/removal
+    - name: shot
+      action: screenshot
+    - name: human
+      action: human
+      message: >
+        Submit the profile URL at https://www.fastpeoplesearch.com/removal
+        (CAPTCHA required).
+
+rate_limit:
+  min_delay_seconds: 12
+  max_per_hour: 5
+
+notes: Similar ecosystem to TruePeopleSearch; frequent re-listings.

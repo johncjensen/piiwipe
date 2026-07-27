@@ -1,0 +1,43 @@
+id: mylife
+name: MyLife
+version: "0.1.0"
+category: people_search
+priority: 72
+enabled: true
+legal_basis: ccpa
+expected_processing_days: 45
+has_captcha: true
+website_url: https://www.mylife.com
+opt_out_url: https://www.mylife.com/ccpa/index.pubview
+
+search:
+  method: form
+  steps:
+    - name: open
+      action: goto
+      url: https://www.mylife.com
+    - name: shot
+      action: screenshot
+    - name: extract
+      action: extract
+
+opt_out:
+  method: form
+  steps:
+    - name: open_ccpa
+      action: goto
+      url: https://www.mylife.com/ccpa/index.pubview
+    - name: shot
+      action: screenshot
+    - name: human
+      action: human
+      message: >
+        MyLife CCPA / removal flow is account-heavy.
+        Use https://www.mylife.com/ccpa/index.pubview and generate a CCPA letter
+        from Piiwipe Letters if the form fails.
+
+rate_limit:
+  min_delay_seconds: 12
+  max_per_hour: 3
+
+notes: Slow processing; keep legal letter ready as backup.

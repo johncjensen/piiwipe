@@ -1,0 +1,42 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>piiwipe</Name>
+  <Repository>ghcr.io/johncjensen/piiwipe:latest</Repository>
+  <Registry>https://ghcr.io/johncjensen/piiwipe</Registry>
+  <Network>bridge</Network>
+  <MyIP/>
+  <Shell>sh</Shell>
+  <Privileged>false</Privileged>
+  <Support>https://github.com/johncjensen/piiwipe</Support>
+  <Project>https://github.com/johncjensen/piiwipe</Project>
+  <Overview>
+    Piiwipe — personal data broker / people-search removal for Unraid.
+    Local-first: profiles, automation jobs, legal letters. Map /data to appdata.
+    Set PIIWIPE_AUTH_PASSWORD if you expose the UI beyond your LAN.
+    Optional PIIWIPE_ENCRYPTION_KEY (Fernet) for identifier encryption at rest.
+    Requires ~1GB shm for Chromium when not using dry-run mode.
+  </Overview>
+  <Category>Tools: Utilities Security:</Category>
+  <WebUI>http://[IP]:[PORT:8000]/</WebUI>
+  <TemplateURL/>
+  <Icon>https://raw.githubusercontent.com/johncjensen/piiwipe/main/deploy/unraid/icon.svg</Icon>
+  <ExtraParams>--shm-size=1g</ExtraParams>
+  <PostArgs/>
+  <CPUset/>
+  <DateInstalled/>
+  <DonateText/>
+  <DonateLink/>
+  <Requires>Map a persistent volume to /data. Optional: CapSolver key, ntfy/Discord webhooks.</Requires>
+
+  <Config Name="WebUI Port" Target="8000" Default="18080" Mode="tcp" Description="Container port 8000" Type="Port" Display="always" Required="true" Mask="false">18080</Config>
+  <Config Name="Appdata" Target="/data" Default="/mnt/user/appdata/piiwipe" Mode="rw" Description="SQLite, evidence, logs" Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/piiwipe</Config>
+
+  <Config Name="Auth password" Target="PIIWIPE_AUTH_PASSWORD" Default="" Mode="" Description="Leave empty for open LAN access; set a strong password if exposed" Type="Variable" Display="always" Required="false" Mask="true"/>
+  <Config Name="Encryption key (Fernet)" Target="PIIWIPE_ENCRYPTION_KEY" Default="" Mode="" Description="Optional Fernet key for encrypting profile identifiers at rest" Type="Variable" Display="advanced" Required="false" Mask="true"/>
+  <Config Name="Dry run (no browser)" Target="PIIWIPE_DRY_RUN" Default="false" Mode="" Description="true = skip Chromium (no real site automation)" Type="Variable" Display="advanced" Required="false" Mask="false">false</Config>
+  <Config Name="Browser concurrency" Target="PIIWIPE_BROWSER_CONCURRENCY" Default="2" Mode="" Description="Parallel Chromium contexts" Type="Variable" Display="advanced" Required="false" Mask="false">2</Config>
+  <Config Name="Evidence retention days" Target="PIIWIPE_EVIDENCE_RETENTION_DAYS" Default="90" Mode="" Description="0 = keep forever" Type="Variable" Display="advanced" Required="false" Mask="false">90</Config>
+  <Config Name="CapSolver API key" Target="PIIWIPE_CAPSOLVER_API_KEY" Default="" Mode="" Description="Optional captcha solver" Type="Variable" Display="advanced" Required="false" Mask="true"/>
+  <Config Name="ntfy URL" Target="PIIWIPE_NOTIFY_NTFY_URL" Default="" Mode="" Description="e.g. https://ntfy.sh/my-piiwipe-topic" Type="Variable" Display="advanced" Required="false" Mask="false"/>
+  <Config Name="Discord webhook" Target="PIIWIPE_NOTIFY_DISCORD_WEBHOOK" Default="" Mode="" Description="Optional Discord webhook URL" Type="Variable" Display="advanced" Required="false" Mask="true"/>
+</Container>

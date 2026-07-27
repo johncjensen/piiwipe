@@ -1,0 +1,55 @@
+# Template playbook — files starting with _ are NOT loaded at runtime.
+# Copy to a new file (e.g. spokeo.yaml) and fill in real steps.
+
+id: example_broker
+name: Example People Search
+version: "0.1.0"
+category: people_search
+priority: 10
+enabled: false
+legal_basis: site_policy
+expected_processing_days: 14
+has_captcha: true
+website_url: https://example.com
+opt_out_url: https://example.com/opt-out
+
+search:
+  method: form
+  steps:
+    - name: open_search
+      action: goto
+      url: https://example.com/search
+    - name: fill_name
+      action: fill
+      selectors:
+        - "input[name='name']"
+        - "#search-name"
+      value_from: full_name
+    - name: submit_search
+      action: click
+      selectors:
+        - "button[type='submit']"
+    - name: capture
+      action: screenshot
+
+opt_out:
+  method: form
+  steps:
+    - name: open_opt_out
+      action: goto
+      url: https://example.com/opt-out
+    - name: fill_email
+      action: fill
+      selector: "input[type='email']"
+      value_from: email
+    - name: submit
+      action: submit
+      selector: "form#opt-out"
+
+rate_limit:
+  min_delay_seconds: 5
+  max_per_hour: 10
+
+notes: |
+  Replace selectors after inspecting the live site.
+  Prefer official opt-out URLs over scraping when available.

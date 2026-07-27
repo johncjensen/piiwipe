@@ -1,0 +1,59 @@
+id: whitepages
+name: Whitepages
+version: "0.1.0"
+category: people_search
+priority: 88
+enabled: true
+legal_basis: ccpa
+expected_processing_days: 30
+has_captcha: true
+website_url: https://www.whitepages.com
+opt_out_url: https://www.whitepages.com/suppression-requests
+
+search:
+  method: form
+  steps:
+    - name: open_home
+      action: goto
+      url: https://www.whitepages.com
+    - name: fill_name
+      action: fill
+      selectors:
+        - "input[name='who']"
+        - "input[placeholder*='Name']"
+        - "input[type='search']"
+      value_from: full_name
+      optional: true
+    - name: fill_where
+      action: fill
+      selectors:
+        - "input[name='where']"
+        - "input[placeholder*='City']"
+      value_from: city
+      optional: true
+    - name: shot
+      action: screenshot
+    - name: extract
+      action: extract
+
+opt_out:
+  method: form
+  steps:
+    - name: open_suppression
+      action: goto
+      url: https://www.whitepages.com/suppression-requests
+    - name: shot
+      action: screenshot
+    - name: human
+      action: human
+      message: >
+        Whitepages suppression is multi-step and often CAPTCHA-gated.
+        Use the listing URL from Piiwipe and complete
+        https://www.whitepages.com/suppression-requests
+
+rate_limit:
+  min_delay_seconds: 10
+  max_per_hour: 4
+
+notes: |
+  Official suppression form; automation usually needs human assist.

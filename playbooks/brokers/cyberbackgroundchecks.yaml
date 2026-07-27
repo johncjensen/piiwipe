@@ -1,0 +1,42 @@
+id: cyberbackgroundchecks
+name: CyberBackgroundChecks
+version: "0.1.0"
+category: people_search
+priority: 86
+enabled: true
+legal_basis: generic
+expected_processing_days: 10
+has_captcha: true
+website_url: https://www.cyberbackgroundchecks.com
+opt_out_url: https://www.cyberbackgroundchecks.com/removal
+
+search:
+  method: url_template
+  steps:
+    - name: open
+      action: goto
+      url: "https://www.cyberbackgroundchecks.com/people/{first_name}-{last_name}"
+    - name: shot
+      action: screenshot
+    - name: extract
+      action: extract
+
+opt_out:
+  method: form
+  steps:
+    - name: open_removal
+      action: goto
+      url: https://www.cyberbackgroundchecks.com/removal
+    - name: shot
+      action: screenshot
+    - name: human
+      action: human
+      message: >
+        Provide the record URL at
+        https://www.cyberbackgroundchecks.com/removal
+
+rate_limit:
+  min_delay_seconds: 10
+  max_per_hour: 5
+
+notes: Removal requires direct record URL from search results.

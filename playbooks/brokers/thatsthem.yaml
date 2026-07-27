@@ -1,0 +1,54 @@
+id: thatsthem
+name: ThatsThem
+version: "0.1.0"
+category: people_search
+priority: 78
+enabled: true
+legal_basis: generic
+expected_processing_days: 14
+has_captcha: true
+website_url: https://thatsthem.com
+opt_out_url: https://thatsthem.com/optout
+
+search:
+  method: form
+  steps:
+    - name: open
+      action: goto
+      url: https://thatsthem.com
+    - name: shot
+      action: screenshot
+    - name: extract
+      action: extract
+
+opt_out:
+  method: form
+  steps:
+    - name: open_optout
+      action: goto
+      url: https://thatsthem.com/optout
+    - name: fill_name
+      action: fill
+      selectors:
+        - "input[name='name']"
+        - "input[name='full_name']"
+      value_from: full_name
+      optional: true
+    - name: fill_email
+      action: fill
+      selectors:
+        - "input[name='email']"
+        - "input[type='email']"
+      value_from: email
+      optional: true
+    - name: shot
+      action: screenshot
+    - name: human
+      action: human
+      message: Finish ThatsThem opt-out at https://thatsthem.com/optout
+
+rate_limit:
+  min_delay_seconds: 8
+  max_per_hour: 6
+
+notes: Opt-out form is relatively straightforward when CAPTCHA is solvable.

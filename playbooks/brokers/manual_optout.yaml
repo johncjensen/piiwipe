@@ -1,0 +1,30 @@
+# Placeholder broker for manually tracked sites until automation playbooks exist.
+id: manual_optout
+name: Manual / Generic Opt-Out
+version: "0.1.0"
+category: other
+priority: 1
+enabled: true
+legal_basis: generic
+expected_processing_days: 30
+has_captcha: false
+website_url: null
+opt_out_url: null
+
+search:
+  method: manual
+  steps: []
+
+opt_out:
+  method: human
+  steps:
+    - name: human_required
+      action: human
+
+rate_limit:
+  min_delay_seconds: 0
+  max_per_hour: 100
+
+notes: |
+  Use this broker when you find a listing by hand or for sites without a playbook yet.
+  Create a listing via the API/UI and optionally open a human task.

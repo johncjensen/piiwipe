@@ -1,0 +1,72 @@
+id: beenverified
+name: BeenVerified
+version: "0.1.0"
+category: people_search
+priority: 85
+enabled: true
+legal_basis: ccpa
+expected_processing_days: 14
+has_captcha: true
+website_url: https://www.beenverified.com
+opt_out_url: https://www.beenverified.com/app/optout/search
+
+search:
+  method: form
+  steps:
+    - name: open
+      action: goto
+      url: https://www.beenverified.com
+    - name: shot
+      action: screenshot
+    - name: extract
+      action: extract
+
+opt_out:
+  method: form
+  steps:
+    - name: open_optout
+      action: goto
+      url: https://www.beenverified.com/app/optout/search
+    - name: fill_first
+      action: fill
+      selectors:
+        - "input[name='fname']"
+        - "input[name='firstName']"
+        - "#fname"
+      value_from: first_name
+      optional: true
+    - name: fill_last
+      action: fill
+      selectors:
+        - "input[name='lname']"
+        - "input[name='lastName']"
+        - "#lname"
+      value_from: last_name
+      optional: true
+    - name: fill_city
+      action: fill
+      selectors:
+        - "input[name='city']"
+        - "#city"
+      value_from: city
+      optional: true
+    - name: fill_state
+      action: fill
+      selectors:
+        - "input[name='state']"
+        - "select[name='state']"
+      value_from: state
+      optional: true
+    - name: shot
+      action: screenshot
+    - name: human
+      action: human
+      message: >
+        Finish BeenVerified opt-out search/select flow at
+        https://www.beenverified.com/app/optout/search
+
+rate_limit:
+  min_delay_seconds: 10
+  max_per_hour: 4
+
+notes: Opt-out requires finding the record first; CAPTCHA common.

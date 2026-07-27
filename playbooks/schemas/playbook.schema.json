@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://piiwipe.local/schemas/playbook.schema.json",
+  "title": "Piiwipe Broker Playbook",
+  "type": "object",
+  "required": ["id", "name", "version"],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]*$",
+      "description": "Stable slug used as broker primary key"
+    },
+    "name": { "type": "string", "minLength": 1 },
+    "version": { "type": "string", "minLength": 1 },
+    "category": {
+      "type": "string",
+      "default": "people_search",
+      "enum": ["people_search", "data_broker", "public_records", "other"]
+    },
+    "priority": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100,
+      "default": 50,
+      "description": "Higher = scan sooner / more important"
+    },
+    "enabled": { "type": "boolean", "default": false },
+    "legal_basis": {
+      "type": "string",
+      "enum": ["ccpa", "gdpr", "generic", "site_policy"],
+      "default": "generic"
+    },
+    "expected_processing_days": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 365,
+      "default": 30
+    },
+    "has_captcha": { "type": "boolean", "default": false },
+    "website_url": { "type": ["string", "null"], "format": "uri" },
+    "opt_out_url": { "type": ["string", "null"] },
+    "search": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "method": {
+          "type": "string",
+          "enum": ["form", "url_template", "api", "manual"]
+        },
+        "steps": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/step" }
+        }
+      }
+    },
+    "opt_out": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "method": {
+          "type": "string",
+          "enum": ["form", "email", "mail", "api", "human"]
+        },
+        "steps": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/step" }
+        }
+      }
+    },
+    "rate_limit": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "min_delay_seconds": { "type": "number", "minimum": 0 },
+        "max_per_hour": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "notes": { "type": "string" }
+  },
+  "$defs": {
+    "step": {
+      "type": "object",
+      "required": ["action"],
+      "properties": {
+        "name": { "type": "string" },
+        "action": {
+          "type": "string",
+          "enum": [
+            "goto",
+            "fill",
+            "click",
+            "wait",
+            "wait_for",
+            "select",
+            "screenshot",
+            "extract",
+            "solve_captcha",
+            "submit",
+            "human"
+          ]
+        },
+        "url": { "type": "string" },
+        "selector": { "type": "string" },
+        "selectors": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Fallback selectors tried in order"
+        },
+        "value_from": {
+          "type": "string",
+          "description": "Profile field key, e.g. full_name, email, phone"
+        },
+        "value": { "type": "string" },
+        "timeout_ms": { "type": "integer", "minimum": 100 },
+        "optional": { "type": "boolean", "default": false },
+        "screenshot_on_fail": { "type": "boolean", "default": true }
+      },
+      "additionalProperties": true
+    }
+  }
+}

@@ -1,0 +1,60 @@
+id: truepeoplesearch
+name: TruePeopleSearch
+version: "0.1.0"
+category: people_search
+priority: 92
+enabled: true
+legal_basis: generic
+expected_processing_days: 7
+has_captcha: true
+website_url: https://www.truepeoplesearch.com
+opt_out_url: https://www.truepeoplesearch.com/removal
+
+search:
+  method: url_template
+  steps:
+    - name: open_name_search
+      action: goto
+      url: "https://www.truepeoplesearch.com/results?name={full_name}"
+    - name: wait
+      action: wait
+      timeout_ms: 2000
+    - name: shot
+      action: screenshot
+    - name: extract
+      action: extract
+
+opt_out:
+  method: form
+  steps:
+    - name: open_removal
+      action: goto
+      url: https://www.truepeoplesearch.com/removal
+    - name: fill_url
+      action: fill
+      selectors:
+        - "input[name='url']"
+        - "input[type='url']"
+        - "#url"
+      value_from: listing_url
+      optional: true
+    - name: fill_email
+      action: fill
+      selectors:
+        - "input[name='email']"
+        - "input[type='email']"
+      value_from: email
+      optional: true
+    - name: shot
+      action: screenshot
+    - name: human
+      action: human
+      message: >
+        TruePeopleSearch removal needs the exact record URL + CAPTCHA.
+        Open https://www.truepeoplesearch.com/removal with your listing URL.
+
+rate_limit:
+  min_delay_seconds: 12
+  max_per_hour: 5
+
+notes: Very commonly re-lists; schedule rechecks aggressively.

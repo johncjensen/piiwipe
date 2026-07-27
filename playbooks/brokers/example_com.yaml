@@ -1,0 +1,46 @@
+# Harmless demo broker used for health checks and dry-run automation tests.
+# Hits example.com only — no personal data is submitted.
+id: example_com
+name: Example.com (automation demo)
+version: "0.1.0"
+category: other
+priority: 5
+enabled: true
+legal_basis: generic
+expected_processing_days: 1
+has_captcha: false
+website_url: https://example.com
+opt_out_url: https://example.com
+
+search:
+  method: form
+  steps:
+    - name: open_home
+      action: goto
+      url: https://example.com
+    - name: wait_heading
+      action: wait_for
+      selectors:
+        - "h1"
+      timeout_ms: 10000
+    - name: evidence
+      action: screenshot
+    - name: extract_matches
+      action: extract
+
+opt_out:
+  method: human
+  steps:
+    - name: human_opt_out
+      action: human
+      message: >
+        example.com is a demo target only. Use this playbook to verify browser
+        automation and screenshots — not a real data broker.
+
+rate_limit:
+  min_delay_seconds: 2
+  max_per_hour: 20
+
+notes: |
+  Safe playground broker. In dry-run mode, extract invents a demo match so the
+  listing pipeline can be exercised without Chromium.
