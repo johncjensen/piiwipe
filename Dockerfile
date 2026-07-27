@@ -46,7 +46,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PIIWIPE_DEBUG=false \
     PLAYWRIGHT_BROWSERS_PATH=/ms-playwright \
     PYTHONPATH=/app/backend \
-    TZ=UTC
+    TZ=UTC \
+    DEBIAN_FRONTEND=noninteractive
 
 # Stay root at runtime: Unraid bind-mounts /data with host ownership that
 # image USER pwuser cannot write. Entrypoint fixes permissions on start.
@@ -58,10 +59,12 @@ COPY playbooks/ ./playbooks/
 COPY --from=frontend-build /frontend/build ./backend/app/static
 COPY docker-entrypoint.sh /docker-entrypoint.sh
 
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends tzdata \
-    && ln -snf /usr/share/zoneinfo/UTC /etc/localtime \
+# Pre-seed tzdata so apt never waits for interactive "Geographic area:" prompts.
+RUN ln -snf /usr/share/zoneinfo/UTC /etc/localtime \
     && echo UTC > /etc/timezone \
+    && apt-get update \
+    && apt-get install -y --no-install-recommends tzdata \
+    && dpkg-reconfigure -f noninteractive tzdata \
     && rm -rf /var/lib/apt/lists/* \
     && pip install --no-cache-dir --upgrade pip setuptools wheel \
     && pip install --no-cache-dir . \
