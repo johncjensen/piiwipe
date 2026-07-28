@@ -1,6 +1,6 @@
 from app.services.markets import (
-    broker_matches_profile,
     broker_market_countries,
+    broker_matches_profile,
     normalize_country_code,
 )
 
