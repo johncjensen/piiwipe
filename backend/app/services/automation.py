@@ -25,6 +25,7 @@ from app.models.enums import (
 from app.models.tables import Broker, HumanTask, Job, Listing, OptOutAttempt, Profile
 from app.services.audit import log_event
 from app.services.jobs import enqueue_job, finish_job, requeue_or_fail
+from app.services.markets import broker_matches_profile, profile_market_countries
 from app.services.notifications import NotifyKind, notify
 from app.services.scoring import compute_exposure_score
 
@@ -392,15 +393,30 @@ async def _job_full_scan(session: Session, job: Job) -> Job:
         session.exec(select(Broker).where(Broker.status == BrokerStatus.enabled)).all()
     )
     child_ids: list[str] = []
+    skipped: list[dict[str, str]] = []
     for profile in profiles:
+        markets = profile_market_countries(session, profile.id)
         for broker in brokers:
+            if not broker_matches_profile(broker, markets):
+                skipped.append(
+                    {
+                        "profile_id": profile.id,
+                        "broker_id": broker.id,
+                        "reason": "market_mismatch",
+                    }
+                )
+                continue
             child = enqueue_job(
                 session,
                 job_type=JobType.targeted_search,
                 profile_id=profile.id,
                 broker_id=broker.id,
                 priority=broker.priority,
-                payload={"parent_job_id": job.id},
+                payload={
+                    "parent_job_id": job.id,
+                    "markets": sorted(markets),
+                    "broker_countries": list(broker.countries_json or []),
+                },
             )
             child_ids.append(child.id)
     session.commit()
@@ -408,7 +424,11 @@ async def _job_full_scan(session: Session, job: Job) -> Job:
         session,
         job,
         status=JobStatus.succeeded,
-        payload_update={"enqueued_searches": child_ids, "count": len(child_ids)},
+        payload_update={
+            "enqueued_searches": child_ids,
+            "count": len(child_ids),
+            "skipped_market_mismatch": len(skipped),
+        },
     )
 
 

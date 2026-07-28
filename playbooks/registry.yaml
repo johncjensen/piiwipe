@@ -1,33 +1,63 @@
 # Curated broker registry overview (enabled flags live in each playbook).
-version: "1.0.0"
+# markets: US and/or CA — full scan matches profile address countries to broker markets.
+version: "1.1.0"
 brokers:
   - id: manual_optout
     tier: utility
+    markets: [US, CA]
   - id: example_com
     tier: demo
+    markets: [US]
+  # --- United States ---
   - id: truepeoplesearch
     tier: high_value
+    markets: [US]
   - id: fastpeoplesearch
     tier: high_value
+    markets: [US]
   - id: spokeo
     tier: high_value
+    markets: [US, CA]
   - id: whitepages
     tier: high_value
+    markets: [US]
   - id: cyberbackgroundchecks
     tier: high_value
+    markets: [US]
   - id: beenverified
     tier: high_value
+    markets: [US, CA]
   - id: radaris
     tier: high_value
+    markets: [US, CA]
   - id: thatsthem
     tier: medium
+    markets: [US]
   - id: intelius
     tier: medium
+    markets: [US, CA]
   - id: peoplefinders
     tier: medium
+    markets: [US, CA]
   - id: instantcheckmate
     tier: medium
+    markets: [US, CA]
   - id: usphonebook
     tier: medium
+    markets: [US]
   - id: mylife
     tier: medium
+    markets: [US, CA]
+  # --- Canada ---
+  - id: canada411
+    tier: high_value
+    markets: [CA]
+  - id: yellowpages_ca
+    tier: medium
+    markets: [CA]
+  - id: canadapages
+    tier: utility
+    markets: [CA]
+  - id: info411_ca
+    tier: medium
+    markets: [CA]

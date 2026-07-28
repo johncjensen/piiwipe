@@ -1,0 +1,56 @@
+id: canada411
+name: Canada 411
+version: "0.1.0"
+category: people_search
+priority: 95
+enabled: true
+countries: ["CA"]
+legal_basis: pipeda
+expected_processing_days: 2
+has_captcha: true
+website_url: https://www.canada411.ca
+opt_out_url: https://www.canada411.ca/help.html?key=faq
+
+search:
+  method: url_template
+  steps:
+    - name: open_name_search
+      action: goto
+      url: "https://www.canada411.ca/search/?stype=si&what={full_name}&where={city}"
+    - name: wait
+      action: wait
+      timeout_ms: 2500
+    - name: shot
+      action: screenshot
+    - name: extract
+      action: extract
+    - name: human_review
+      action: human
+      message: >
+        Confirm Canada411 hits for this profile. Open matching residential listings
+        and use “Report an error” → remove listing, or the FAQ removal form.
+        Full removal from print/DA may require an unlisted number via the phone company.
+
+opt_out:
+  method: form
+  steps:
+    - name: open_faq_removal
+      action: goto
+      url: https://www.canada411.ca/help.html?key=faq
+    - name: shot
+      action: screenshot
+    - name: human
+      action: human
+      message: >
+        Canada411 website-only removal: use the listing “Report an error” flow or the
+        FAQ “How do I remove my listing?” form (name, email, listed phone, reason + CAPTCHA).
+        Expect ~2 working days for site removal. Print directory / Directory Assistance
+        require contacting the local telephone provider for an unlisted number.
+
+rate_limit:
+  min_delay_seconds: 15
+  max_per_hour: 4
+
+notes: |
+  Primary Canadian residential directory (Yellow Pages Digital). PIPEDA-relevant.
+  Prefer official removal form over scraping. Recheck after 7 days.

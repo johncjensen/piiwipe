@@ -50,14 +50,14 @@ export const LISTING_ACTION_HELP: Record<
 	},
 	letter: {
 		label: 'Legal letter',
-		tip: 'Generate a CCPA/GDPR/generic letter using this listing’s URL.'
+		tip: 'Generate a CCPA / PIPEDA / GDPR / generic letter using this listing’s URL. Prefer PIPEDA for Canadian residents and brokers.'
 	}
 };
 
 export const JOB_ACTION_HELP = {
 	full_scan: {
 		label: 'Scan all brokers',
-		tip: 'Queues a search for every enabled broker on the selected profile (or all profiles). Best for a weekly sweep.'
+		tip: 'Queues searches for enabled brokers that match each profile’s address markets (US and/or Canada). Use “All profiles” for a household sweep (e.g. you + partner).'
 	},
 	search: {
 		label: 'Search one broker',
@@ -81,7 +81,13 @@ export const JOB_STATUS_HELP: Record<string, string> = {
 export function formatIdentifier(kind: string, value: Record<string, unknown>): string {
 	if (!value || value._error) return '(encrypted / unavailable)';
 	if (kind === 'address') {
-		const parts = [value.street, value.city, value.state, value.zip, value.country].filter(Boolean);
+		const parts = [
+			value.street,
+			value.city,
+			value.state || value.province,
+			value.zip || value.postal,
+			value.country
+		].filter(Boolean);
 		return parts.join(', ') || JSON.stringify(value);
 	}
 	return String(value.value ?? value.e164 ?? JSON.stringify(value));

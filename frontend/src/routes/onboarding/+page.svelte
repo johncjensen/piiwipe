@@ -118,12 +118,14 @@
 <section class="card stack" style="max-width: 560px;">
 	{#if step === 0}
 		<p style="margin: 0;">
-			Piiwipe tracks people-search listings for <strong>you and your household</strong>, generates
-			opt-out letters, and (soon) automates removals with Playwright.
+			Piiwipe tracks people-search listings for <strong>you and your household</strong> in the
+			<strong>United States and Canada</strong>, generates opt-out letters (CCPA / PIPEDA / GDPR),
+			and automates removals with Playwright when playbooks allow.
 		</p>
 		<ul class="muted" style="margin: 0; padding-left: 1.2rem;">
 			<li>All data stays in local SQLite under <code>/data</code></li>
 			<li>No third-party privacy SaaS</li>
+			<li>Add each person as a profile — full scans run per address market (US / CA)</li>
 			<li>You only get notified when something needs a human</li>
 		</ul>
 		{#if status?.complete}
@@ -151,7 +153,7 @@
 			<input bind:value={email} type="email" placeholder="you@example.com" />
 		</label>
 		<label class="stack" style="gap: 0.35rem;">
-			<span class="muted" style="font-size: 0.85rem;">Phone</span>
+			<span class="muted" style="font-size: 0.85rem;">Phone (US / Canada +1)</span>
 			<input
 				value={phone}
 				oninput={onPhoneInput}
@@ -162,7 +164,7 @@
 			/>
 		</label>
 		<p class="muted" style="margin: 0; font-size: 0.85rem;">
-			Formats as you type: <code>(555) 555-0100</code>
+			NANP formatting for US and Canadian numbers: <code>(416) 555-0100</code>
 			{#if toE164(phone)}
 				· saves as <code>{toE164(phone)}</code>
 			{/if}
@@ -194,6 +196,9 @@
 					<td>
 						{#if street || city}
 							{street}, {city}, {stateCode} {zip}
+							{#if country}
+								· {country}
+							{/if}
 						{:else}
 							—
 						{/if}
@@ -202,8 +207,9 @@
 			</tbody>
 		</table>
 		<p class="muted" style="margin: 0; font-size: 0.85rem;">
-			Next: enable brokers, run a scan from Jobs, generate legal letters, and clear human tasks when
-			automation needs you.
+			Next: add other household members under Profiles (e.g. a Canadian partner with a CA address),
+			sync brokers, run a full scan from Jobs, generate CCPA or PIPEDA letters as needed, and clear
+			human tasks when automation needs you.
 		</p>
 	{/if}
 

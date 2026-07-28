@@ -64,6 +64,9 @@ class Broker(SQLModel, table=True):
     has_captcha: bool = Field(default=False)
     website_url: str | None = Field(default=None)
     opt_out_url: str | None = Field(default=None)
+    # ISO country markets this broker covers, e.g. ["US"], ["CA"], ["US","CA"].
+    # Empty list = all markets (utility / manual brokers).
+    countries_json: list[str] = Field(default_factory=list, sa_column=Column(JSON))
     notes: str | None = Field(default=None, sa_column=Column(Text))
     last_health_ok_at: datetime | None = Field(default=None)
     last_health_error: str | None = Field(default=None)

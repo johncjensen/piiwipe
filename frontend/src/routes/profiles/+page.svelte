@@ -186,10 +186,11 @@
 <header class="page-header" style="margin-bottom: 1.25rem;">
 	<h1>Profiles</h1>
 	<p class="page-sub">
-		Edit who you are hunting for — names, aliases, phones, and addresses. More <em>real</em> aliases
-		and former cities usually find more listings; vague nicknames can add noise.
+		Edit who you are hunting for — names, aliases, phones, and US/Canadian addresses. Full scans
+		match each profile’s address countries to the right brokers (US, CA, or both). More
+		<em>real</em> aliases and former cities usually find more listings.
 		<Tip
-			text="Aliases help discovery. Former addresses help opt-out forms and legal letters more than raw search matching."
+			text="Add current and former addresses with the correct country. A Canadian partner with past CA cities + a current US home gets both market scans. Use PIPEDA letters for Canadian brokers."
 		/>
 	</p>
 </header>
@@ -346,8 +347,8 @@
 						</label>
 					{:else if addKind === 'phone'}
 						<label class="stack field">
-							<span class="muted lab">Phone</span>
-							<input value={addValue} oninput={onPhoneAdd} type="tel" placeholder="(555) 555-0100" />
+							<span class="muted lab">Phone (US / Canada +1)</span>
+							<input value={addValue} oninput={onPhoneAdd} type="tel" placeholder="(416) 555-0100" />
 						</label>
 					{:else}
 						<label class="stack field">

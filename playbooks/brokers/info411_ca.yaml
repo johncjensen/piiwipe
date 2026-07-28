@@ -1,0 +1,48 @@
+id: info411_ca
+name: 411 / reverse lookup (CA-facing)
+version: "0.1.0"
+category: people_search
+priority: 60
+enabled: true
+countries: ["CA"]
+legal_basis: pipeda
+expected_processing_days: 14
+has_captcha: true
+website_url: https://www.411.ca
+opt_out_url: null
+
+search:
+  method: manual
+  steps:
+    - name: open_home
+      action: goto
+      url: https://www.411.ca
+    - name: wait
+      action: wait
+      timeout_ms: 2000
+    - name: shot
+      action: screenshot
+    - name: human
+      action: human
+      message: >
+        Search this profile on CA-facing 411 / reverse-lookup properties. Domains and
+        opt-out flows change often; if the site redirects or is paywalled, note it in
+        the task and add a manual listing if you find a real hit. Prefer free official
+        removal forms — never pay a “removal fee.”
+
+opt_out:
+  method: human
+  steps:
+    - name: human
+      action: human
+      message: >
+        Complete the site’s free opt-out if available. Otherwise generate a PIPEDA letter
+        (Letters → PIPEDA) with the listing URL and profile identifiers.
+
+rate_limit:
+  min_delay_seconds: 20
+  max_per_hour: 3
+
+notes: |
+  Placeholder for CA reverse-lookup / 411-style aggregators. Prefer manual confirmation.
+  Related historical OPC findings on paid-removal practices for 411Numbers-style sites.

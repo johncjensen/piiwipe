@@ -28,8 +28,18 @@
     "enabled": { "type": "boolean", "default": false },
     "legal_basis": {
       "type": "string",
-      "enum": ["ccpa", "gdpr", "generic", "site_policy"],
+      "enum": ["ccpa", "gdpr", "pipeda", "generic", "site_policy"],
       "default": "generic"
+    },
+    "countries": {
+      "type": "array",
+      "description": "ISO country markets this broker covers (e.g. US, CA). Empty = all markets.",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z]{2}$"
+      },
+      "uniqueItems": true,
+      "default": []
     },
     "expected_processing_days": {
       "type": "integer",

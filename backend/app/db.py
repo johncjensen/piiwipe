@@ -49,7 +49,23 @@ def init_db() -> None:
     # Import models so metadata is registered
     from app import models  # noqa: F401
 
-    SQLModel.metadata.create_all(get_engine())
+    engine = get_engine()
+    SQLModel.metadata.create_all(engine)
+    _migrate_sqlite_schema(engine)
+
+
+def _migrate_sqlite_schema(engine) -> None:
+    """Lightweight additive migrations for existing SQLite volumes (Unraid)."""
+    from sqlalchemy import inspect, text
+
+    inspector = inspect(engine)
+    if "brokers" not in inspector.get_table_names():
+        return
+    cols = {c["name"] for c in inspector.get_columns("brokers")}
+    if "countries_json" not in cols:
+        with engine.begin() as conn:
+            # SQLite JSON affinity; store as TEXT compatible with SQLAlchemy JSON
+            conn.execute(text("ALTER TABLE brokers ADD COLUMN countries_json JSON DEFAULT '[]'"))
 
 
 def get_session() -> Generator[Session, None, None]:

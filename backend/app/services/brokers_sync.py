@@ -17,6 +17,7 @@ def sync_brokers_from_playbooks(session: Session, loader: PlaybookLoader) -> int
     for pb in playbooks:
         existing = session.get(Broker, pb.id)
         status = BrokerStatus.enabled if pb.enabled else BrokerStatus.disabled
+        countries = list(pb.countries or [])
         if existing is None:
             session.add(
                 Broker(
@@ -31,6 +32,7 @@ def sync_brokers_from_playbooks(session: Session, loader: PlaybookLoader) -> int
                     has_captcha=pb.has_captcha,
                     website_url=pb.website_url,
                     opt_out_url=pb.opt_out_url,
+                    countries_json=countries,
                     notes=pb.notes or None,
                     created_at=now,
                     updated_at=now,
@@ -47,6 +49,7 @@ def sync_brokers_from_playbooks(session: Session, loader: PlaybookLoader) -> int
             existing.has_captcha = pb.has_captcha
             existing.website_url = pb.website_url
             existing.opt_out_url = pb.opt_out_url
+            existing.countries_json = countries
             existing.notes = pb.notes or None
             existing.updated_at = now
             session.add(existing)

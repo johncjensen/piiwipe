@@ -1,0 +1,52 @@
+id: yellowpages_ca
+name: Yellow Pages Canada (YP.ca)
+version: "0.1.0"
+category: people_search
+priority: 70
+enabled: true
+countries: ["CA"]
+legal_basis: pipeda
+expected_processing_days: 14
+has_captcha: true
+website_url: https://www.yellowpages.ca
+opt_out_url: https://corporate.yp.ca/en/legal-notice/privacy-statement/
+
+search:
+  method: url_template
+  steps:
+    - name: open_people_adjacent
+      action: goto
+      url: "https://www.yellowpages.ca/search/si/{city}/{full_name}/1"
+    - name: wait
+      action: wait
+      timeout_ms: 2500
+    - name: shot
+      action: screenshot
+    - name: human_review
+      action: human
+      message: >
+        YP.ca is primarily a business directory but sometimes surfaces personal /
+        home-based listings. Review results for this profile and open a listing or
+        privacy request if personal contact details appear.
+
+opt_out:
+  method: human
+  steps:
+    - name: open_privacy
+      action: goto
+      url: https://corporate.yp.ca/en/legal-notice/privacy-statement/
+    - name: shot
+      action: screenshot
+    - name: human
+      action: human
+      message: >
+        Use Yellow Pages / YP privacy contacts and Canada411 removal (same corporate
+        family) as needed. Generate a PIPEDA letter from Letters if the form path fails.
+
+rate_limit:
+  min_delay_seconds: 20
+  max_per_hour: 3
+
+notes: |
+  Same Yellow Pages Digital group as Canada411. Business-first; keep enabled for
+  household CA scans when personal data may leak via home businesses.

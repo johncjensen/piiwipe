@@ -4,6 +4,7 @@ version: "0.1.0"
 category: people_search
 priority: 78
 enabled: true
+countries: ["US"]
 legal_basis: generic
 expected_processing_days: 14
 has_captcha: true

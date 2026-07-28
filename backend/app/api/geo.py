@@ -16,6 +16,8 @@ class AddressSuggestion(BaseModel):
     country: str
     lat: str | None = None
     lon: str | None = None
+    house_number: str = ""
+    road: str = ""
 
 
 class AutocompleteResponse(BaseModel):
@@ -29,6 +31,11 @@ class AutocompleteResponse(BaseModel):
 async def address_autocomplete(
     q: str = Query(min_length=1, max_length=200),
     limit: int = Query(default=5, ge=1, le=10),
+    countries: str | None = Query(
+        default=None,
+        description="Comma-separated ISO country codes (e.g. us,ca). Overrides server default.",
+        max_length=64,
+    ),
 ) -> AutocompleteResponse:
     """Free address suggestions (OpenStreetMap Nominatim via server proxy)."""
     settings = get_settings()
@@ -39,7 +46,7 @@ async def address_autocomplete(
             provider="none",
             results=[],
         )
-    raw = await autocomplete(q, limit=limit)
+    raw = await autocomplete(q, limit=limit, country_codes=countries)
     return AutocompleteResponse(
         query=q,
         enabled=True,

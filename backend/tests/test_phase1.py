@@ -34,7 +34,7 @@ def test_onboarding_and_letter_and_actions(client: TestClient):
     assert client.get("/api/onboarding/status").json()["complete"] is True
 
     templates = client.get("/api/legal/templates").json()
-    assert {t["id"] for t in templates} >= {"ccpa", "gdpr", "generic"}
+    assert {t["id"] for t in templates} >= {"ccpa", "pipeda", "gdpr", "generic"}
 
     listing = client.post(
         "/api/listings",

@@ -111,6 +111,8 @@ export type Broker = {
 	has_captcha: boolean;
 	website_url: string | null;
 	opt_out_url: string | null;
+	/** ISO markets, e.g. US / CA. Empty = all markets. */
+	countries: string[];
 	notes: string | null;
 };
 
@@ -240,6 +242,10 @@ export type AddressSuggestion = {
 	country: string;
 	lat?: string | null;
 	lon?: string | null;
+	/** Present when Nominatim knew the house number */
+	house_number?: string;
+	/** Road name without house number */
+	road?: string;
 };
 
 export type AddressAutocompleteResponse = {
@@ -423,8 +429,12 @@ export const api = {
 		request<{ evidence_dirs: number; audit_rows: number }>('/api/settings/retention/run', {
 			method: 'POST'
 		}),
-	addressAutocomplete: (q: string, limit = 5) =>
-		request<AddressAutocompleteResponse>(
-			`/api/geo/autocomplete?q=${encodeURIComponent(q)}&limit=${limit}`
-		)
+	addressAutocomplete: (q: string, limit = 5, countries?: string) => {
+		const params = new URLSearchParams({
+			q,
+			limit: String(limit)
+		});
+		if (countries) params.set('countries', countries);
+		return request<AddressAutocompleteResponse>(`/api/geo/autocomplete?${params}`);
+	}
 };

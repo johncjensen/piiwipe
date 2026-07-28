@@ -14,6 +14,12 @@ def test_load_manual_optout():
     ids = {p.id for p in playbooks}
     assert "manual_optout" in ids
     assert "example_broker" not in ids  # _example.yaml excluded
+    assert "canada411" in ids
+    by_id = {p.id: p for p in playbooks}
+    assert "CA" in by_id["canada411"].countries
+    assert "US" in by_id["manual_optout"].countries
+    assert "CA" in by_id["manual_optout"].countries
+    assert by_id["canada411"].legal_basis == "pipeda"
 
 
 def test_example_validates_when_loaded_directly():

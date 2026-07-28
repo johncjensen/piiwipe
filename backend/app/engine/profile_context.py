@@ -49,19 +49,40 @@ def load_profile_context(session: Session, profile_id: str) -> dict[str, Any]:
     addr = None
     for i in identifiers:
         if i.kind == IdentifierKind.address and i.is_current:
-            addr = i.value_json
+            addr = decrypt_value_json(i.value_json)
             break
     if addr is None:
         addr = first(IdentifierKind.address)
     addr = addr or {}
     ctx["street"] = addr.get("street") or addr.get("line1") or ""
     ctx["city"] = addr.get("city") or ""
-    ctx["state"] = addr.get("state") or ""
+    # state / province (US states and Canadian provinces both use 2-letter codes)
+    ctx["state"] = addr.get("state") or addr.get("province") or ""
+    ctx["province"] = ctx["state"]
     ctx["zip"] = addr.get("zip") or addr.get("postal") or ""
-    ctx["country"] = addr.get("country") or "US"
+    ctx["postal"] = ctx["zip"]
+    ctx["country"] = (addr.get("country") or "US").strip().upper()
+    if ctx["country"] in ("USA", "UNITED STATES"):
+        ctx["country"] = "US"
+    if ctx["country"] in ("CAN", "CANADA"):
+        ctx["country"] = "CA"
     ctx["address"] = ", ".join(
-        p for p in [ctx["street"], ctx["city"], ctx["state"], ctx["zip"]] if p
+        p for p in [ctx["street"], ctx["city"], ctx["state"], ctx["zip"], ctx["country"]] if p
     )
+
+    markets: list[str] = []
+    for i in identifiers:
+        if i.kind != IdentifierKind.address:
+            continue
+        v = decrypt_value_json(i.value_json) or {}
+        c = (v.get("country") or "").strip().upper()
+        if c in ("USA", "UNITED STATES"):
+            c = "US"
+        if c in ("CAN", "CANADA"):
+            c = "CA"
+        if len(c) == 2 and c not in markets:
+            markets.append(c)
+    ctx["markets"] = markets
 
     dob = first(IdentifierKind.dob) or {}
     ctx["dob"] = dob.get("value") or ""

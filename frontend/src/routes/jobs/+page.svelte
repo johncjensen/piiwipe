@@ -128,7 +128,7 @@
 	<label class="stack" style="gap: 0.35rem;">
 		<span class="muted" style="font-size: 0.85rem;">
 			Profile
-			<Tip text="Who to search for. Full scan can also run for all profiles if left as All." />
+			<Tip text="Who to search for. Full scan can run for all household profiles (e.g. you + a Canadian partner). Each profile only hits brokers for their address markets (US / CA)." />
 		</span>
 		<select bind:value={profileId}>
 			<option value="">All profiles (full scan only)</option>

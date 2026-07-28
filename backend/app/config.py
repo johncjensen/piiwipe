@@ -49,8 +49,8 @@ class Settings(BaseSettings):
     # Free address autocomplete (OpenStreetMap Nominatim — no API key)
     geocode_enabled: bool = True
     nominatim_url: str = "https://nominatim.openstreetmap.org"
-    # Comma-separated ISO country codes; empty = worldwide
-    geocode_country_codes: str = "us"
+    # Comma-separated ISO country codes; empty = worldwide. US + Canada by default.
+    geocode_country_codes: str = "us,ca"
     geocode_user_agent: str = "Piiwipe/1.0 (personal self-hosted privacy tool)"
 
     capsolver_api_key: str = ""

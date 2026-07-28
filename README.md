@@ -20,34 +20,22 @@ Image: [`ghcr.io/johncjensen/piiwipe`](https://ghcr.io/johncjensen/piiwipe) (pub
 - Node.js 22+
 - (Optional) Docker
 
-### 1. Backend
+### One command (API + UI)
+
+From the repo root:
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -e ".[dev]"
-
-export PIIWIPE_DATA_DIR=./data
-export PIIWIPE_PLAYBOOKS_DIR=./playbooks
-export PIIWIPE_CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
-
-uvicorn app.main:app --app-dir backend --host 0.0.0.0 --port 8000 --reload
+./scripts/dev.sh
 ```
 
-API docs: http://127.0.0.1:8000/api/docs  
-Health: http://127.0.0.1:8000/api/health
+Creates `.venv` and installs deps on first run, then starts:
 
-### 2. Frontend
+- **API** → http://127.0.0.1:8000  (docs `/api/docs`)
+- **UI** → http://127.0.0.1:5173  (proxies `/api` → backend)
 
-```bash
-cd frontend
-npm install
-npm run dev
-```
+Ctrl+C stops both.
 
-UI: http://127.0.0.1:5173 (proxies `/api` → backend)
-
-### 3. Seed demo data (no real PII)
+### Seed demo data (no real PII)
 
 ```bash
 source .venv/bin/activate
@@ -125,10 +113,10 @@ See the design discussion in the repo history / chat for the full ADR.
 
 ## Features (v1.0)
 
-- **Onboarding wizard** — household profiles; live US phone formatting; free OSM address autocomplete
-- **Legal letters** — CCPA / GDPR / generic
+- **Onboarding wizard** — household profiles (US + Canada); NANP phone formatting; free OSM address autocomplete
+- **Legal letters** — CCPA / **PIPEDA** / GDPR / generic
 - **Automation jobs** — Playwright playbooks, dry-run, CapSolver → human fallback
-- **Curated brokers** — TruePeopleSearch, FastPeopleSearch, Spokeo, Whitepages, and more
+- **Curated brokers** — US people-search set + **Canada411** and other CA directories; full scans respect address markets
 - **Password auth** — `PIIWIPE_AUTH_PASSWORD` (optional; empty = open LAN)
 - **PII encryption** — optional Fernet on identifier values
 - **Exposure chart** — score history on the dashboard

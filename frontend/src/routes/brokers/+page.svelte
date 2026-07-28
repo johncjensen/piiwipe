@@ -34,7 +34,9 @@
 <header class="row" style="justify-content: space-between; margin-bottom: 1.5rem;">
 	<div>
 		<h1 style="margin: 0 0 0.25rem;">Brokers</h1>
-		<p class="muted" style="margin: 0;">Synced from YAML playbooks</p>
+		<p class="muted" style="margin: 0;">
+			Synced from YAML playbooks · Markets: US and Canada
+		</p>
 	</div>
 	<button class="primary" onclick={sync} disabled={syncing}>
 		{syncing ? 'Syncing…' : 'Sync playbooks'}
@@ -54,6 +56,7 @@
 				<thead>
 					<tr>
 						<th>Name</th>
+						<th>Markets</th>
 						<th>Status</th>
 						<th>Version</th>
 						<th>Legal</th>
@@ -67,6 +70,15 @@
 							<td>
 								<strong>{b.name}</strong>
 								<div class="muted" style="font-size: 0.8rem;">{b.id}</div>
+							</td>
+							<td>
+								{#if !b.countries?.length}
+									<span class="badge">all</span>
+								{:else}
+									{#each b.countries as c}
+										<span class="badge ok">{c}</span>
+									{/each}
+								{/if}
 							</td>
 							<td>
 								<span class="badge {b.status === 'enabled' ? 'ok' : ''}">{b.status}</span>
@@ -91,6 +103,7 @@
 						<span class="badge {b.status === 'enabled' ? 'ok' : ''}">{b.status}</span>
 					</div>
 					<div class="mobile-card-meta">
+						<span>{b.countries?.length ? b.countries.join(' · ') : 'all markets'}</span>
 						<span>v{b.playbook_version}</span>
 						<span>{b.legal_basis}</span>
 						<span>{b.has_captcha ? 'CAPTCHA' : 'no CAPTCHA'}</span>

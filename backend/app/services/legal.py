@@ -23,6 +23,13 @@ TEMPLATES = {
         "filename": "ccpa.txt.j2",
         "legal_basis": "ccpa",
     },
+    "pipeda": {
+        "id": "pipeda",
+        "name": "PIPEDA access & deletion request",
+        "description": "Canadian federal privacy law letter (good default for Canadian residents).",
+        "filename": "pipeda.txt.j2",
+        "legal_basis": "pipeda",
+    },
     "gdpr": {
         "id": "gdpr",
         "name": "GDPR access & erasure request",

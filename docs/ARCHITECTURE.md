@@ -57,11 +57,19 @@ Exposure score **v1**:
 - **Evidence:** `/data/evidence/YYYY-MM-DD/...`
 - **Demo broker:** `example_com` (safe); real brokers = new YAML files  
 
+## Markets (US + Canada)
+
+- Playbooks declare `countries: ["US"]`, `["CA"]`, or both.
+- Full scan derives each profile’s markets from **all address identifiers** (current + past).
+- A broker is enqueued only when markets intersect (or either side is unrestricted).
+- Geocode defaults to Nominatim `countrycodes=us,ca`.
+
 ## Legal letter templates
 
 Stored in `backend/app/templates/legal/`:
 
 - `ccpa.txt.j2` — CCPA/CPRA deletion request  
+- `pipeda.txt.j2` — Canadian PIPEDA access / deletion request  
 - `gdpr.txt.j2` — GDPR Arts. 15 & 17  
 - `generic.txt.j2` — site-policy opt-out  
 

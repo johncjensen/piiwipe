@@ -1,6 +1,6 @@
 /**
- * Progressive US phone formatting for inputs.
- * Digits only under the hood; displays as (415) 555-2671 or +1 (415) 555-2671.
+ * Progressive NANP (+1) phone formatting for US and Canadian numbers.
+ * Digits only under the hood; displays as (415) 555-2671 or +1 (416) 555-2671.
  */
 
 export function digitsOnly(value: string): string {
@@ -48,7 +48,7 @@ export function formatPhoneInput(raw: string): string {
 	return out;
 }
 
-/** E.164 for US numbers when we have 10 national digits. */
+/** E.164 for US/CA (+1) numbers when we have 10 national digits. */
 export function toE164(formatted: string): string | null {
 	let digits = digitsOnly(formatted);
 	if (digits.startsWith('1') && digits.length === 11) {

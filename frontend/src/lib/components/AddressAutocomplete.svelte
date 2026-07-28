@@ -4,7 +4,7 @@
 	type Props = {
 		street: string;
 		city: string;
-		/** US state / region code */
+		/** US state or Canadian province code */
 		region: string;
 		zip: string;
 		country?: string;
@@ -29,6 +29,13 @@
 	let blurTimer: ReturnType<typeof setTimeout> | null = null;
 	let searchQuery = $state('');
 
+	const isCanada = $derived((country || 'US').toUpperCase() === 'CA');
+	const regionLabel = $derived(isCanada ? 'Province' : 'State');
+	const postalLabel = $derived(isCanada ? 'Postal code' : 'ZIP');
+	const regionPlaceholder = $derived(isCanada ? 'ON' : 'TX');
+	const postalPlaceholder = $derived(isCanada ? 'M5V 2T6' : '78701');
+	const regionMaxLen = $derived(2);
+
 	function scheduleSearch(q: string) {
 		searchQuery = q;
 		if (timer) clearTimeout(timer);
@@ -43,7 +50,10 @@
 	async function runSearch(q: string) {
 		loading = true;
 		try {
-			const res = await api.addressAutocomplete(q, 6);
+			// Bias autocomplete to the selected country; fall back to both US+CA
+			const cc = (country || 'US').toLowerCase();
+			const countries = cc === 'ca' || cc === 'us' ? cc : 'us,ca';
+			const res = await api.addressAutocomplete(q, 6, countries);
 			geocodeEnabled = res.enabled;
 			// Ignore stale responses
 			if (q !== searchQuery) return;
@@ -64,16 +74,45 @@
 		scheduleSearch(v);
 	}
 
+	/** Leading house number from free-typed street (e.g. "1751 Gibb rd" → "1751"). */
+	function typedHouseNumber(raw: string): string | null {
+		const m = raw.trim().match(/^(\d+[A-Za-z]?)\b/);
+		return m ? m[1] : null;
+	}
+
+	function streetHasHouseNumber(raw: string): boolean {
+		return /^\d+[A-Za-z]?\b/.test(raw.trim());
+	}
+
 	function pick(s: AddressSuggestion) {
-		street = s.street || street;
+		// Nominatim often returns road-only hits for rural CA addresses. Keep the
+		// house number the user already typed (e.g. 1751) when the suggestion lacks one.
+		const suggestionStreet = (s.street || '').trim();
+		const roadOnly = (s.road || '').trim();
+		const fromSuggestion = suggestionStreet || roadOnly;
+		if (fromSuggestion) {
+			if (streetHasHouseNumber(fromSuggestion)) {
+				street = fromSuggestion;
+			} else {
+				const house = (s.house_number || '').trim() || typedHouseNumber(street);
+				street = house ? `${house} ${fromSuggestion}`.trim() : fromSuggestion;
+			}
+		}
 		city = s.city || city;
 		region = (s.state || region).slice(0, 2).toUpperCase();
 		zip = s.zip || zip;
-		country = s.country || country || 'US';
+		country = (s.country || country || 'US').toUpperCase();
 		suggestions = [];
 		menuOpen = false;
 		activeIndex = -1;
 		onselect?.(s);
+	}
+
+	function onCountryChange() {
+		// Re-run search with new country bias if user already typed a street
+		if (street.trim().length >= 3) {
+			scheduleSearch(street);
+		}
 	}
 
 	function onKeydown(e: KeyboardEvent) {
@@ -105,6 +144,14 @@
 </script>
 
 <div class="addr stack">
+	<label class="stack country-wrap">
+		<span class="muted label">Country</span>
+		<select bind:value={country} onchange={onCountryChange} autocomplete="country">
+			<option value="US">United States</option>
+			<option value="CA">Canada</option>
+		</select>
+	</label>
+
 	<label class="stack street-wrap">
 		<span class="muted label">
 			Street address
@@ -118,7 +165,7 @@
 			onfocus={onFocus}
 			type="text"
 			autocomplete="off"
-			placeholder="Start typing your address…"
+			placeholder={isCanada ? 'Start typing a Canadian address…' : 'Start typing your address…'}
 			aria-autocomplete="list"
 			aria-expanded={menuOpen}
 			aria-controls="address-suggest-list"
@@ -153,18 +200,29 @@
 			<input bind:value={city} autocomplete="address-level2" />
 		</label>
 		<label class="stack region">
-			<span class="muted label">State</span>
-			<input bind:value={region} maxlength="2" placeholder="TX" autocomplete="address-level1" />
+			<span class="muted label">{regionLabel}</span>
+			<input
+				bind:value={region}
+				maxlength={regionMaxLen}
+				placeholder={regionPlaceholder}
+				autocomplete="address-level1"
+			/>
 		</label>
 		<label class="stack zip">
-			<span class="muted label">ZIP</span>
-			<input bind:value={zip} autocomplete="postal-code" />
+			<span class="muted label">{postalLabel}</span>
+			<input
+				bind:value={zip}
+				autocomplete="postal-code"
+				placeholder={postalPlaceholder}
+				maxlength={isCanada ? 7 : 10}
+			/>
 		</label>
 	</div>
 
 	<p class="muted foot">
 		{#if geocodeEnabled}
-			Suggestions from OpenStreetMap Nominatim (free). Only the text you type is queried — optional;
+			Suggestions from OpenStreetMap Nominatim (free). Biased to
+			{isCanada ? 'Canada' : 'the United States'}; only the text you type is queried — optional;
 			you can still enter an address manually.
 		{:else}
 			Address autocomplete is disabled on this host.
@@ -173,6 +231,10 @@
 </div>
 
 <style>
+	.country-wrap {
+		gap: 0.35rem;
+		max-width: 16rem;
+	}
 	.street-wrap {
 		gap: 0.35rem;
 		position: relative;

@@ -5,6 +5,7 @@ version: "0.1.0"
 category: other
 priority: 1
 enabled: true
+countries: ["US", "CA"]
 legal_basis: generic
 expected_processing_days: 30
 has_captcha: false

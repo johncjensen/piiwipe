@@ -22,6 +22,7 @@ class Playbook:
     has_captcha: bool
     website_url: str | None
     opt_out_url: str | None
+    countries: list[str] = field(default_factory=list)
     search: dict[str, Any] = field(default_factory=dict)
     opt_out: dict[str, Any] = field(default_factory=dict)
     rate_limit: dict[str, Any] = field(default_factory=dict)
@@ -30,6 +31,10 @@ class Playbook:
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> Playbook:
+        raw_countries = data.get("countries") or []
+        if isinstance(raw_countries, str):
+            raw_countries = [c.strip() for c in raw_countries.split(",") if c.strip()]
+        countries = [str(c).strip().upper() for c in raw_countries if str(c).strip()]
         return cls(
             id=data["id"],
             name=data["name"],
@@ -42,6 +47,7 @@ class Playbook:
             has_captcha=bool(data.get("has_captcha", False)),
             website_url=data.get("website_url"),
             opt_out_url=data.get("opt_out_url"),
+            countries=countries,
             search=data.get("search") or {},
             opt_out=data.get("opt_out") or {},
             rate_limit=data.get("rate_limit") or {},

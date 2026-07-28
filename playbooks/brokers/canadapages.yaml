@@ -1,0 +1,47 @@
+id: canadapages
+name: Canada Pages / directory trackers
+version: "0.1.0"
+category: people_search
+priority: 55
+enabled: true
+countries: ["CA"]
+legal_basis: pipeda
+expected_processing_days: 30
+has_captcha: false
+website_url: https://www.canada411.ca/search/advanced.html
+opt_out_url: null
+
+search:
+  method: manual
+  steps:
+    - name: open_advanced
+      action: goto
+      url: https://www.canada411.ca/search/advanced.html
+    - name: shot
+      action: screenshot
+    - name: human
+      action: human
+      message: >
+        Manual Canadian directory sweep for this profile:
+        1) Canada411 advanced search (name + city/province)
+        2) Reverse phone if a CA number is on the profile
+        3) Reverse address / postal code if useful
+        Add any confirmed listings under Listings (broker canada411 or manual_optout)
+        and queue opt-out or a PIPEDA letter.
+
+opt_out:
+  method: human
+  steps:
+    - name: human_required
+      action: human
+      message: >
+        Use the matching site’s official removal path, or generate a PIPEDA letter
+        from the Letters page for Canadian brokers without a working form.
+
+rate_limit:
+  min_delay_seconds: 0
+  max_per_hour: 20
+
+notes: |
+  Utility playbook that creates a recurring human task for broader CA directory checks
+  beyond automated Canada411 search. Safe when selectors break.

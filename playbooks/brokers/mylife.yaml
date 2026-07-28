@@ -4,6 +4,7 @@ version: "0.1.0"
 category: people_search
 priority: 72
 enabled: true
+countries: ["US", "CA"]
 legal_basis: ccpa
 expected_processing_days: 45
 has_captcha: true

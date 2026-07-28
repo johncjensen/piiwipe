@@ -24,9 +24,28 @@ class BrokerRead(BaseModel):
     has_captcha: bool
     website_url: str | None
     opt_out_url: str | None
+    countries: list[str] = []
     notes: str | None
 
     model_config = {"from_attributes": True}
+
+    @classmethod
+    def from_broker(cls, broker: Broker) -> "BrokerRead":
+        return cls(
+            id=broker.id,
+            name=broker.name,
+            category=broker.category,
+            priority=broker.priority,
+            playbook_version=broker.playbook_version,
+            status=broker.status,
+            legal_basis=broker.legal_basis,
+            expected_processing_days=broker.expected_processing_days,
+            has_captcha=broker.has_captcha,
+            website_url=broker.website_url,
+            opt_out_url=broker.opt_out_url,
+            countries=list(broker.countries_json or []),
+            notes=broker.notes,
+        )
 
 
 class SyncResult(BaseModel):
@@ -34,8 +53,8 @@ class SyncResult(BaseModel):
 
 
 @router.get("", response_model=list[BrokerRead])
-def list_brokers(session: Session = Depends(get_session)) -> list[Broker]:
-    return list_broker_rows(session)
+def list_brokers(session: Session = Depends(get_session)) -> list[BrokerRead]:
+    return [BrokerRead.from_broker(b) for b in list_broker_rows(session)]
 
 
 @router.post("/sync", response_model=SyncResult)
